@@ -49,6 +49,11 @@ for (const name of skills) {
   if (!/^docs-[a-z0-9]+(-[a-z0-9]+)*$/.test(fm.name || '')) errors.push(`${name}: name must be kebab-case with the docs- prefix`);
   if (/claude|anthropic/i.test(fm.name || '')) errors.push(`${name}: name must not contain "claude" or "anthropic"`);
   if (!fm.description || fm.description.length < 40) errors.push(`${name}: description missing or too short`);
+  // Unquoted YAML values can't contain ": " or " #"; the skills CLI rejects the whole skill.
+  for (const [key, value] of Object.entries(fm)) {
+    const quoted = /^(['"]).*\1$/.test(value);
+    if (!quoted && /: | #/.test(value)) errors.push(`${name}: frontmatter "${key}" contains ": " or " #" without quotes (YAML parse error)`);
+  }
   const lines = text.split(/\r?\n/).length;
   if (lines > 500) errors.push(`${name}: SKILL.md has ${lines} lines (keep under 500)`);
 

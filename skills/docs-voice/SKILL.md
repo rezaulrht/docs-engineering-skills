@@ -1,6 +1,6 @@
 ---
 name: docs-voice
-description: Use when writing or editing English documentation, or when someone says "this sounds like AI", "make it read naturally", "tighten this doc" or "polish the README". Rewrites for a careful human tone: answer first, specific, and free of common AI-writing patterns.
+description: Use when writing or editing English documentation, or when someone says "this sounds like AI", "make it read naturally", "tighten this doc" or "polish the README". Rewrites for a careful human tone, with the answer first, specific wording, and none of the common AI-writing patterns.
 ---
 
 # Docs voice

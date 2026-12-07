@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- `docs-voice` wasn't discovered by `npx skills add`: an unquoted `: ` in its description broke the YAML frontmatter. `scripts/check-skills.mjs` now fails on unquoted `: ` or ` #` in frontmatter values.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
