@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  HR_ADMIN
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model Employee {
+  id        String         @id @default(uuid())
+  name      String
+  email     String         @unique
+  role      Role           @default(EMPLOYEE)
+  active    Boolean        @default(true)
+  managerId String?
+  manager   Employee?      @relation("Reports", fields: [managerId], references: [id])
+  reports   Employee[]     @relation("Reports")
+  requests  LeaveRequest[] @relation("Requester")
+  approvals LeaveRequest[] @relation("Approver")
+  balances  LeaveBalance[]
+}
+
+model LeaveType {
+  id          String         @id @default(uuid())
+  name        String         @unique
+  yearlyQuota Int
+  requests    LeaveRequest[]
+  balances    LeaveBalance[]
+}
+
+model LeaveBalance {
+  id           String    @id @default(uuid())
+  employeeId   String
+  leaveTypeId  String
+  year         Int
+  usedDays     Int       @default(0)
+  reservedDays Int       @default(0)
+  carriedDays  Int       @default(0)
+  employee     Employee  @relation(fields: [employeeId], references: [id])
+  leaveType    LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@unique([employeeId, leaveTypeId, year])
+}
+
+model LeaveRequest {
+  id          String      @id @default(uuid())
+  employeeId  String
+  leaveTypeId String
+  approverId  String
+  startDate   DateTime    @db.Date
+  endDate     DateTime    @db.Date
+  days        Int
+  reason      String?
+  status      LeaveStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  decidedAt   DateTime?
+  employee    Employee    @relation("Requester", fields: [employeeId], references: [id])
+  approver    Employee    @relation("Approver", fields: [approverId], references: [id])
+  leaveType   LeaveType   @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([employeeId, status])
+}

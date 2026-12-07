@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Documentation — The Life of a Feature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Alegreya:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: a well-bound engineering handbook — confident, editorial, calm to read.
+   IDEA: a cloth hardcover: burgundy book-cloth covers, brass foil, paper sheets inside.
+   PICTURE: cover emblem of seven document leaves circling the lifecycle; specimen documents set as inserted exhibits.
+   COLOUR and TYPE: burgundy cloth, brass foil, rose-white paper, deep teal for notes; Gloock display + Noto Serif Bengali, Alegreya body and italics.
+   LAYOUT: one sheet per chapter on a blush desk, running heads and folios, a measure near 66ch. */
+:root{color-scheme:light;--desk:#efe4e3;--paper:#fffcfb;--ink:#241419;--ink2:#5b434a;--wine:#6d1a2c;--wine-d:#4a0f1d;--foil:#e8c97f;--teal:#1f5a5e;--teal-t:#e8f1f1;--blush:#f7ecec;--line:#e7d7d9;
+--disp:'Gloock',Georgia,serif;--bn:'Alegreya',Georgia,serif;--body:'Alegreya',Georgia,serif;--it:'Alegreya',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0;font-synthesis-weight:none}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--desk);color:var(--ink);font:18px/1.68 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+::selection{background:var(--wine);color:#fff}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px;border-radius:2px}
+a{color:var(--wine);text-underline-offset:3px;text-decoration-thickness:1px}
+html{scrollbar-color:#b98a93 var(--desk)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.86em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.cover h1{font:400 clamp(48px,9.4vw,110px)/1.02 'Gloock',serif;letter-spacing:-.005em}
+.num{font:400 clamp(72px,12vw,132px)/.82 'Gloock',serif}
+h2{font-weight:400}
+</style>
+<style>
+.cover{position:relative;min-height:100svh;display:grid;place-items:center;padding:clamp(18px,4vw,48px);color:var(--foil);
+background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 30% 20%,var(--wine) 0%,var(--wine-d) 68%)}
+.cover-in{position:relative;width:min(100%,880px);min-height:calc(100svh - 2*clamp(18px,4vw,48px));border:1px solid rgba(232,201,127,.55);outline:1px solid rgba(232,201,127,.3);outline-offset:6px;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(28px,6vw,72px) clamp(22px,6vw,72px);text-align:center}
+.cover-top{font:italic 400 clamp(15px,2vw,19px)/1.4 var(--disp);letter-spacing:.01em}
+.cover h1{margin:0;font:800 clamp(48px,11vw,112px)/1.02 var(--bn);color:var(--foil);text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.cover .en{display:block;margin-top:.5em;font:italic 400 clamp(22px,3.6vw,38px)/1.15 'Alegreya',serif;color:#f3e1bd}
+.cover-mid{display:grid;align-content:center;justify-items:center;gap:clamp(18px,3vw,30px);padding-block:24px}
+.emblem{width:clamp(150px,26vw,220px);height:auto}
+.cover-sub{max-width:34ch;font:400 clamp(16px,2vw,19px)/1.6 var(--bn);color:#f0dcc0}
+.cover-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font:400 14px/1.5 var(--bn);color:#e6cfa6;border-top:1px solid rgba(232,201,127,.35);padding-top:16px}
+.open-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border:1px solid var(--foil);color:var(--foil);text-decoration:none;font:500 16px var(--bn);transition:background .25s,color .25s}
+.open-btn:hover{background:var(--foil);color:var(--wine-d)}
+.open-btn svg{transition:transform .25s}.open-btn:hover svg{transform:translateY(3px)}
+
+
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;min-height:56px;padding:0 max(4vw,16px);background:rgba(255,252,251,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);font:400 14px/1.3 var(--bn)}
+.bar b{font:italic 600 17px 'Alegreya',serif;color:var(--wine);white-space:nowrap}
+.bar .now{flex:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;font-weight:600;white-space:nowrap}
+.prog{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:linear-gradient(90deg,var(--wine),var(--foil));transform-origin:left;transform:scaleX(0)}
+@media(max-width:520px){.bar b{display:none}}
+
+
+main{padding:clamp(12px,3vw,40px) 0 clamp(30px,5vw,60px)}
+.sheet{position:relative;width:min(100% - 2*clamp(0px,3vw,40px),880px);margin:0 auto clamp(18px,3vw,40px);background:var(--paper);padding:clamp(26px,6vw,84px) clamp(20px,7vw,92px) clamp(48px,6vw,72px);box-shadow:0 1px 2px rgba(74,15,29,.07),0 22px 48px -26px rgba(74,15,29,.32)}
+.rh{display:flex;justify-content:space-between;gap:16px;margin:-6px 0 clamp(26px,4vw,44px);padding-bottom:10px;border-bottom:1px solid var(--line);font:italic 400 14px/1.4 'Alegreya','Noto Serif Bengali',serif;color:var(--ink2)}
+.folio{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 14px var(--bn);color:var(--ink2)}
+.ch-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px clamp(16px,3vw,30px);margin-bottom:clamp(22px,3vw,34px)}
+.ch-head::after{content:"";grid-column:1/-1;height:2px;margin-top:16px;background:linear-gradient(90deg,var(--foil) 0 72px,var(--line) 72px)}
+.num{font:200 clamp(78px,13vw,140px)/.82 var(--bn);color:var(--wine)}
+h2{margin:0;font:700 clamp(30px,4.6vw,46px)/1.12 var(--disp);color:var(--ink);text-wrap:balance}
+h3{margin:2.2em 0 .5em;font:400 clamp(23px,2.9vw,28px)/1.25 var(--disp);color:var(--wine);text-wrap:balance}
+h4{margin:1.8em 0 .4em;font:700 18px/1.4 var(--bn);color:var(--ink)}
+p{margin:0 0 1em;max-width:68ch}
+.lead{font:400 clamp(19px,2.2vw,22px)/1.65 var(--body);color:var(--ink);max-width:62ch}
+.lead::first-letter{float:left;font:700 3.4em/.82 'Gloock',var(--bn);color:var(--wine);margin:.08em .1em 0 0}
+.when{display:inline-block;margin:0 0 1.2em;padding:4px 12px;background:var(--blush);border:1px solid var(--line);font:500 15px/1.5 var(--bn)}
+.when b{color:var(--wine)}
+ul.l,ol.l{margin:0 0 1.2em;padding-left:1.3em;max-width:66ch}ul.l li,ol.l li{margin:.25em 0}ul.l li::marker{color:var(--wine)}ol.l li::marker{color:var(--wine);font-weight:700}
+.note{margin:1.4em 0;padding:16px 20px;background:var(--teal-t);border:1px solid #c7dcdc;color:#173f42;font-size:16px;max-width:68ch}
+.note p:last-child{margin:0}
+.pull{margin:1.8em 0;padding:22px 0;border-block:1px solid var(--wine);font:italic 500 clamp(21px,2.6vw,26px)/1.45 'Alegreya',var(--bn);color:var(--wine);max-width:60ch;text-wrap:balance}
+.scroll{margin:1.2em 0 1.6em;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.55}
+th{background:var(--blush);text-align:left;font:600 14.5px/1.4 var(--bn);color:var(--wine-d);padding:10px 14px;border-bottom:1px solid #dcc4c8;white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.mono,th.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+.code{position:relative;margin:1.2em 0 1.6em}
+.code pre{margin:0;padding:18px 20px;background:var(--blush);border:1px solid var(--line);font:400 13.5px/1.7 var(--mono);color:var(--ink);tab-size:2}
+.copy{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);background:var(--paper);color:var(--wine);font:500 13px var(--bn);cursor:pointer}
+.copy:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
+
+
+.ex{margin:1.6em 0 2em;background:#fff;border:1px solid #dcc4c8;box-shadow:0 10px 24px -18px rgba(74,15,29,.45)}
+.ex-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;background:var(--wine);color:#fbe9d0;font:500 13px/1.4 var(--mono)}
+.ex-h .k{margin-left:auto;font:italic 400 14px 'Alegreya',var(--bn);color:var(--foil)}
+.ex-b{padding:18px clamp(16px,3vw,26px) 8px}
+.ex-b h5{margin:0 0 .6em;font:700 21px/1.3 var(--disp);color:var(--ink)}
+.ex-b dt{margin-top:.8em;font:700 14px/1.4 var(--bn);color:var(--wine)}
+.ex-b dd{margin:.15em 0 0;font-size:16px}
+.ex-b dd ul{margin:.2em 0;padding-left:1.2em}
+.stamp{display:inline-block;padding:2px 10px;border:2px solid currentColor;font:700 12px/1.5 var(--mono);transform:rotate(-3deg)}
+.stamp.ok{color:#2f6b3a}.stamp.hi{color:#a1192f}
+.ex-b .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;font:400 14px var(--bn);color:var(--ink2)}
+
+
+/* revision components: mini flow diagrams, ERD relations, Diátaxis axes, grouped stages */
+.mini{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch;margin:1.3em 0 1.7em}
+.mini.four{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1.15fr) 28px minmax(0,1fr)}
+.mini .box{padding:12px 14px;border:1px solid var(--line);background:#fff}
+.mini .box b{display:block;font:400 19px/1.25 var(--disp);color:var(--wine)}
+.mini .box span{display:block;margin-top:2px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.mini .ar{display:grid;place-items:center;color:var(--wine)}
+.mini .ar::before{content:"";width:16px;height:16px;background:currentColor;clip-path:polygon(0 42%,62% 42%,62% 18%,100% 50%,62% 82%,62% 58%,0 58%)}
+.mini .fork{display:grid;gap:8px}
+.mini .ok{border-color:#9cc3c4;background:var(--teal-t)}.mini .ok b{color:var(--teal)}
+.mini .no{border-color:#dcb3ba;background:var(--blush)}
+.mini .box.n b{font-size:15px;font-family:var(--mono);color:var(--teal)}
+@media(max-width:640px){.mini,.mini.four{grid-template-columns:1fr}.mini .ar{height:26px}.mini .ar::before{transform:rotate(90deg)}}
+.rel{display:flex;align-items:center;gap:4px;padding:0 4px;font:600 14px var(--mono);color:var(--wine)}
+.rel i{flex:1;height:1px;background:var(--wine)}
+@media(max-width:640px){.rel{flex-direction:column;height:56px;padding:4px 0}.rel i{flex:1;width:1px;height:auto}}
+.dx{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px 6px;margin:1.4em 0 .6em}
+.dx .top{grid-column:2;display:grid;grid-template-columns:1fr 1fr;text-align:center;font:italic 400 15.5px var(--it);color:var(--teal)}
+.dx .side{grid-row:2;display:grid;grid-template-rows:1fr 1fr}
+.dx .side span{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:italic 400 15.5px var(--it);color:var(--teal)}
+.dx .quad{grid-column:2;grid-row:2;margin:0}
+@media(max-width:560px){.dx{grid-template-columns:1fr}.dx .side,.dx .top{display:none}.dx .quad{grid-column:1}}
+tr.grp td{padding-top:16px;background:var(--paper);font:italic 500 15.5px var(--it);color:var(--teal);border-bottom:1px solid var(--line)}
+
+
+.toc{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:48px}
+.toc li{break-inside:avoid}
+.toc a{display:grid;grid-template-columns:2.2em 1fr auto;align-items:baseline;gap:8px;min-height:44px;padding:7px 0;color:var(--ink);text-decoration:none;border-bottom:1px dotted #d4b9be;font:400 16px/1.45 var(--bn)}
+.toc a:hover{color:var(--wine)}
+.toc .n{color:var(--wine);font-weight:700}
+.toc .p{font:italic 400 14px 'Alegreya',var(--bn);color:var(--ink2)}
+
+
+.life{list-style:none;margin:1.4em 0;padding:0;counter-reset:ph;position:relative}
+.life::before{content:"";position:absolute;left:21px;top:22px;bottom:70px;width:1px;background:var(--wine);opacity:.4}
+.life li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:0 0 18px}
+.life .dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--wine);font:600 17px var(--bn);color:var(--wine)}
+.life b{display:block;font:700 18px/1.4 var(--disp);color:var(--ink);padding-top:9px}
+.life span{font-size:15.5px;color:var(--ink2)}
+.life .live{display:inline-block;margin-left:6px;padding:0 8px;background:var(--teal-t);color:var(--teal);font:600 12.5px/1.8 var(--bn)}
+.life .loop{grid-template-columns:44px 1fr}.life .loop .dot{background:var(--wine);color:#fff;border-color:var(--wine)}
+.life .loop b{font-style:italic;color:var(--wine)}
+
+.scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:1px solid var(--line);margin:1.2em 0}.scope>div{padding:16px 20px}.scope>div+div{border-left:1px solid var(--line)}@media(max-width:520px){.scope>div+div{border-left:0;border-top:1px solid var(--line)}}.scope h4{margin:0 0 .4em;font-family:var(--disp)}.scope .in h4{color:var(--teal)}.scope .out h4{color:var(--wine)}.scope ul{margin:0;padding-left:1.2em}
+
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center;margin:1.4em 0 .6em}
+.node{padding:12px 10px;border:1px solid var(--wine);background:#fff;text-align:center;font:600 14.5px/1.35 var(--bn)}
+.node small{display:block;font:400 12.5px var(--mono);color:var(--ink2);margin-top:2px}
+.node.db{background:var(--wine);color:#fff}.node.db small{color:#f3d9dd}
+.arch-side{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.arch-side .node{grid-column:3;border-style:dashed}
+.arrow{position:relative}
+@media(max-width:640px){.arch,.arch-side{grid-template-columns:1fr}.arch-side .node{grid-column:1}}
+.cap{font:italic 400 14.5px var(--body);color:var(--ink2);margin-bottom:1.4em}
+.erd{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1fr);align-items:center;margin:1.2em 0}
+.ent{border:1px solid #cfb3b8;background:#fff}.ent h6{margin:0;padding:8px 12px;background:var(--blush);font:700 14px var(--mono);color:var(--wine-d)}
+.ent ul{list-style:none;margin:0;padding:8px 12px;font:400 13px/1.8 var(--mono)}.ent .pk{color:var(--wine);font-weight:600}.ent .fk{color:var(--teal)}
+@media(max-width:640px){.erd{grid-template-columns:1fr}}
+.api{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:1em 0}
+.verb{padding:2px 10px;background:var(--teal);color:#fff;font:600 13px/1.8 var(--mono)}
+.path{font:600 17px var(--mono);color:var(--ink)}
+
+.bad,.good{display:block;margin:.2em 0 .1em;font:600 14px var(--bn)}.bad{color:#a1192f}.good{color:#2f6b3a}
+.pri{display:inline-block;padding:0 8px;font:600 13px/1.8 var(--bn)}.pri.h{background:#f6dfe2;color:#8a1428}.pri.m{background:#f5ecd9;color:#7a5a17}.pri.lo{background:var(--teal-t);color:var(--teal)}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border-top:1px solid var(--ink);margin:1.4em 0}
+.tools div{padding:16px 0 16px;border-bottom:1px solid var(--line)}
+.tools div:nth-child(odd){padding-right:24px}
+.tools b{display:block;font:700 21px/1.3 'Gloock',serif;color:var(--wine)}
+.tools span{font-size:15.5px;color:var(--ink2)}
+
+
+.flow{list-style:none;margin:1.4em 0;padding:0;display:grid;gap:0;max-width:520px}
+.flow li{position:relative;padding:12px 18px;border:1px solid var(--line);background:#fff}
+.flow li+li{margin-top:26px}
+.flow li+li::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:18px;background:var(--wine)}
+.flow li+li::after{content:"";position:absolute;left:calc(50% - 4px);top:-8px;border:4px solid transparent;border-top:5px solid var(--wine)}
+.flow b{display:block;font:700 16.5px/1.4 var(--disp)}.flow span{font-size:15px;color:var(--ink2)}
+.flow .end{background:var(--wine-d);border-color:var(--wine-d)}.flow .end b{color:var(--foil)}
+
+
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--wine);margin:1.4em 0}
+.quad div{padding:20px 22px}
+.quad div:nth-child(1),.quad div:nth-child(2){border-bottom:1px solid var(--wine)}
+.quad div:nth-child(odd){border-right:1px solid var(--wine)}
+.quad b{display:block;font:700 23px/1.25 'Gloock',serif;color:var(--wine)}
+.quad i{display:block;font:italic 400 15px 'Alegreya',serif;color:var(--ink2);margin-bottom:8px}
+.quad span{font-size:15.5px}
+.quad div:nth-child(2),.quad div:nth-child(3){background:var(--blush)}
+@media(max-width:560px){.quad{grid-template-columns:1fr}.quad div{border-right:0!important;border-bottom:1px solid var(--wine)}.quad div:last-child{border-bottom:0}}
+
+
+.dod{border:1px solid var(--wine);margin:1.4em 0;background:#fff}
+.dod-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dod-h b{font:700 19px 'Gloock',var(--bn);color:var(--ink);flex:1 1 240px}
+.dod-h .c{font:600 15px var(--mono);color:var(--wine)}
+.dod-h button{min-height:40px;padding:0 14px;border:1px solid var(--wine);background:var(--paper);color:var(--wine);font:500 14px var(--bn);cursor:pointer}
+.dod-h button:hover{background:var(--wine);color:#fff}
+.meter{height:3px;background:var(--blush)}.meter i{display:block;height:100%;width:0;background:var(--wine);transition:width .4s cubic-bezier(.16,1,.3,1)}
+.dod ul{list-style:none;margin:0;padding:6px 0}
+.dod label{display:flex;align-items:center;gap:14px;min-height:44px;padding:6px 18px;cursor:pointer;font-size:16px}
+.dod label:hover{background:#fcf5f5}
+.dod input{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--wine);background:#fff;display:grid;place-items:center;cursor:pointer}
+.dod input:checked{background:var(--wine)}
+.dod input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.dod input:checked+span{color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(109,26,44,.5)}
+
+
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:1.4em 0;border:1px solid var(--line)}
+.lv{padding:20px 20px 14px}.lv+.lv{border-left:1px solid var(--line)}
+.lv:nth-child(2){background:var(--blush)}.lv:nth-child(3){background:var(--wine-d);color:#fbe9e2}
+.lv .t{font:600 13px var(--bn);color:var(--ink2)}.lv:nth-child(3) .t{color:var(--foil)}
+.lv h4{margin:.2em 0 .1em;font:700 20px/1.25 'Gloock',var(--bn);color:var(--wine)}.lv:nth-child(3) h4{color:#fff}
+.lv .w{font:italic 400 14.5px var(--body);color:var(--ink2);margin-bottom:.6em}.lv:nth-child(3) .w{color:#efcfd4}
+.lv ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.7}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.lv+.lv{border-left:0;border-top:1px solid var(--line)}}
+
+
+.back{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 70% 10%,var(--wine) 0%,var(--wine-d) 68%);color:#f3e1d0;padding:clamp(18px,4vw,48px)}
+.back-in{width:min(100%,880px);margin:0 auto;border:1px solid rgba(232,201,127,.55);outline:1px solid rgba(232,201,127,.3);outline-offset:6px;padding:clamp(32px,7vw,80px) clamp(22px,6vw,72px)}
+.back h2{color:var(--foil);font:700 clamp(28px,4vw,40px)/1.2 var(--bn);margin-bottom:.9em}
+.creed{margin:0 0 1.4em;font:italic 400 clamp(22px,3.2vw,32px)/1.4 'Alegreya',serif;color:#fff;text-wrap:pretty}
+.creed em{font-style:normal;color:var(--foil)}
+.back p{max-width:62ch;color:#f0dccf}
+.colo{margin-top:clamp(32px,5vw,56px);padding-top:24px;border-top:1px solid rgba(232,201,127,.35)}
+.colo h3{margin:0 0 .8em;color:var(--foil);font-size:21px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:0 0 1.4em}
+.sw div{font:400 13.5px/1.45 var(--bn);color:#f0dccf}
+.sw i{display:block;height:54px;margin-bottom:8px;border:1px solid rgba(232,201,127,.4)}
+.sw code{display:block;color:var(--foil);font-size:12.5px}
+.fin{margin-top:clamp(28px,4vw,48px);text-align:center;font:italic 400 18px 'Alegreya',var(--bn);color:var(--foil)}
+.fin svg{display:block;margin:0 auto 10px}
+
+/* ---- book 2 components ---- */
+.part{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 30% 20%,var(--wine) 0%,var(--wine-d) 68%);color:#f3e1d0;min-height:min(78vh,700px);display:grid;align-content:center}
+.part .rh{border-color:rgba(232,201,127,.35);color:#e6cfa6}
+.part .folio{color:#e6cfa6}
+.part .pn{font:italic 400 21px var(--it);color:var(--foil);margin-bottom:6px}
+.part h2{color:var(--foil);font-size:clamp(38px,6vw,62px);margin-bottom:.4em}
+.part p{color:#f0dccf;font-size:18.5px;max-width:54ch}
+.part .mini .box{background:rgba(255,255,255,.06);border-color:rgba(232,201,127,.35)}
+.part .mini .box b{color:var(--foil)}.part .mini .box span{color:#ecd5c8}
+.part .mini .ar{color:var(--foil)}
+.mini.wide{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr)}
+@media(max-width:760px){.mini.wide{grid-template-columns:1fr}.mini.wide .ar{height:22px}.mini.wide .ar::before{transform:rotate(90deg)}}
+.scene{margin:1.2em 0 1.6em;padding:20px clamp(18px,3vw,28px);background:var(--blush);border:1px solid var(--line);font-size:17.5px}
+.scene p:last-child{margin-bottom:0}.scene .code{margin:.8em 0 1em}
+.sum{margin:2.6em 0 1em;padding:18px 22px 14px;border:1px solid var(--wine);background:#fff}
+.sum h4,.try h4{margin:0 0 .35em;font:400 21px/1.3 var(--disp);color:var(--wine)}
+.sum ul{margin:0;padding-left:1.2em}.sum li{margin:.2em 0}.sum li::marker{color:var(--wine)}
+.try{padding:16px 22px;background:var(--teal-t);border:1px solid #c7dcdc;color:#173f42}
+.try h4{color:var(--teal)}.try p{margin:0}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.2em 0 1.7em}
+.vs>div{padding:14px 18px 6px;border:1px solid var(--line);background:#fff}
+.vs h5{margin:0 0 .5em;font:600 14.5px var(--bn)}
+.vs .w h5{color:#a1192f}.vs .s h5{color:#2f6b3a}.vs .s{border-color:#9cc3c4}
+.vs.neutral h5{color:var(--wine)}
+.vs .code{margin:.4em 0 .8em}.vs ul.l{padding-left:1.1em}
+@media(max-width:680px){.vs{grid-template-columns:1fr}}
+.ref{display:inline-block;margin-left:4px;padding:0 6px;background:var(--blush);font:500 12px/1.7 var(--mono);color:var(--wine)}
+table.pm td.y,table.pm td.n,table.pm th:not(:first-child){text-align:center}
+td.y::before{content:"";display:inline-block;width:6px;height:12px;border:solid var(--teal);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+td.n::before{content:"";display:inline-block;width:12px;height:1.5px;background:#c4a9af;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toc li.tp{margin:18px 0 2px;font:italic 500 16px var(--it);color:var(--teal)}
+.toc li.tp:first-child{margin-top:0}
+.rh{display:flex}
+html[lang=bn] *{font-synthesis-style:none}
+@media(max-width:600px){table.pm th{white-space:normal;font-size:13px}table.pm td,table.pm th{padding:8px 6px}table.pm td:first-child{font-weight:500}}
+</style>
+</head>
+<body>
+<header class="cover" id="cover">
+ <div class="cover-in">
+  <div class="cover-top">An Engineering Field Guide</div>
+  <div class="cover-mid">
+   <h1>Software Documentation<span class="en">The Life of a Feature</span></h1>
+   <svg class="emblem" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#e8c97f" stroke-width="1.4">
+    <defs><g id="leaf"><path d="M-9 -12h13l5 5v19h-18z" fill="#5a1424"/><path d="M4 -12v5h5"/><path d="M-5 -3h10M-5 1h10M-5 5h7" stroke-width="1"/></g></defs>
+    <circle cx="100" cy="100" r="62" stroke-dasharray="2 5" opacity=".7"/>
+    <circle cx="100" cy="100" r="88" opacity=".35"/>
+    <g id="ring"></g>
+    <path d="M100 74 l0 52 M86 88 l14 -14 l14 14" stroke-width="1.6"/>
+   </svg>
+   <p class="cover-sub">One leave-approval feature, followed from the first client meeting to its first production incident, and the documents each problem along the way calls for</p>
+   <a class="open-btn" href="#contents">Start reading <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M2 8l5 5 5-5"/></svg></a>
+  </div>
+  <div class="cover-foot"><span>First edition · December 2026</span><span>English · <a href="https://claude.ai/artifact/N14kAV8DLCqcuhZqn9PH6N" style="color:inherit" lang="bn">বাংলা সংস্করণ</a></span></div>
+ </div>
+</header>
+
+<nav class="bar" aria-label="Book navigation"><b>Software Documentation</b><span class="now" id="now">Contents</span><a href="#contents">Contents</a><a href="https://claude.ai/artifact/N14kAV8DLCqcuhZqn9PH6N" lang="bn">বাংলা</a><span class="prog" id="prog"></span></nav>
+
+<main id="book">
+
+<section class="sheet" id="contents" data-t="Contents" data-rh="Contents">
+ <h2 style="margin-bottom:.8em">Contents</h2>
+ <ol class="toc" id="toc"></ol>
+</section>
+
+<!-- ================= PROLOGUE ================= -->
+<section class="sheet" id="prologue" data-t="Prologue: the 28th, 11 p.m." data-rh="Prologue">
+ <h2 style="margin-bottom:.8em">The 28th of the month, 11 p.m.</h2>
+ <div class="scene">
+  <p>Payroll is running, and the overtime for 47 employees is wrong. The developer who wrote the overtime calculation left three months ago, and the code holds a single line on the subject:</p>
+  <div class="code"><pre>const hours = Math.round(raw * 2) / 2;</pre></div>
+  <p>Why round to the half hour? Why up and not down? HR says the rule "has always been like this". Finance says it changed last month. Nobody is sure, and salaries go out in the morning.</p>
+ </div>
+ <p class="lead">The aim of this book is to spare your team a night like that.</p>
+ <p>Code records what a system does. The reasons behind it (why it works this way, who asked for it, which alternatives were turned down) stay in people's heads, and people go on leave, move teams and forget. Documentation moves that knowledge somewhere the rest of the team can reach it.</p>
+
+ <h3>How to read this book</h3>
+ <p>Most documentation guides open with a list of document types: BRD, PRD, SRS, ADR and so on. By the end you feel you should write all of them and still can't tell which one you need when. Here we follow one feature from the first conversation to production, and each document turns up at the moment a real problem makes it worth writing.</p>
+ <ul class="l">
+  <li>Part One covers why documentation matters and how much is enough, in two short chapters.</li>
+  <li>Part Two is the main story: the client's first sentence, all the way to the first surprise in production.</li>
+  <li>Part Three is about keeping documentation useful over time: where it lives, who writes it, how to write it well, how to stop it going stale, and what AI changes.</li>
+  <li>The appendices hold templates you can copy into a repository.</li>
+ </ul>
+ <h3>Our example</h3>
+ <p>A small software company is building an HRMS. The client is a garment factory of about eight hundred workers whose leave is tracked on paper and in Excel. The team has four people:</p>
+ <div class="scroll"><table><thead><tr><th>Name</th><th>Role</th></tr></thead><tbody>
+  <tr><td>Nadia</td><td>Tech Lead, responsible for architecture and the big decisions</td></tr>
+  <tr><td>Tania</td><td>Business Analyst, who talks to the client and owns requirements</td></tr>
+  <tr><td>Rafi</td><td>New developer, joined this month</td></tr>
+  <tr><td>Imran</td><td>QA Engineer, in charge of testing and pre-release checks</td></tr>
+ </tbody></table></div>
+ <p class="cap">The characters, company and figures are invented. The rules and examples are modelled on real projects.</p>
+ <p>Each chapter ends with a short summary and one task you can try on your own project the same day.</p>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="sheet part" id="part1" data-t="Part One: why, and how much" data-rh="Part One" data-part="1">
+ <div class="pn">Part One</div>
+ <h2>Why, and how much</h2>
+ <p>Teams usually get documentation wrong in one of two ways: they write nothing, or they try to write everything. These two chapters look for the ground in between.</p>
+</section>
+
+<section class="sheet ch" id="ch1" data-n="1" data-t="What documentation is for" data-rh="Chapter 1">
+ <div class="ch-head"><span class="num">1</span><h2>What documentation is for</h2></div>
+ <p class="lead">A piece of documentation answers a question someone will ask later, and you write the answer while you still know it.</p>
+ <p>The person asking is usually one of three readers, and each needs something different:</p>
+ <div class="scroll"><table><thead><tr><th>Reader</th><th>Their question</th><th>What helps</th></tr></thead><tbody>
+  <tr><td>You, six months from now</td><td>"Why did we do it this way?"</td><td>Decision records (ADRs), "why" comments beside the code</td></tr>
+  <tr><td>A new teammate</td><td>"How does this system work, and where do I start?"</td><td>README, architecture overview, glossary</td></tr>
+  <tr><td>A machine</td><td>"What's the contract? Which rules must never break?"</td><td>OpenAPI spec, CI checks, an AI agent's instruction file</td></tr>
+ </tbody></table></div>
+
+ <h3>What code can't tell you</h3>
+ <p>Good code explains a lot through its names, its structure and its tests, so there is little point restating it in prose. Documentation earns its keep by holding what you can never recover from the code:</p>
+ <ul class="l">
+  <li>the business problem the feature solves;</li>
+  <li>the alternatives that were considered, and why they lost;</li>
+  <li>where each business rule came from, and who approved it;</li>
+  <li>what to check when something breaks, and whom to call.</li>
+ </ul>
+ <p>In the prologue the code was accurate about what it did: it rounded to the half hour. What went missing was the reason. A three-line note would have saved the night: "Overtime rounds up to the nearest half hour. HR policy 2024-03, approved by the Head of Finance."</p>
+
+ <h3>Wrong documents do more harm than missing ones</h3>
+ <p>Without a document, people go and ask someone. With a wrong one, they act on it. Documentation that has drifted out of date (people call this docs rot) behaves like a bug nobody can see. So the advice in this book is less about writing more and more about one habit: whatever you write, set things up so it changes when the work changes. Chapter 15 shows how.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Write for a particular reader with a particular question.</li><li>Leave out what the code already says. Record the reasons, who decided, and what was ruled out, and plan from the start how each document will stay current.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Find one rule in your project whose reason only one person knows. Ask them, and write it down in three lines.</p></div>
+</section>
+
+<section class="sheet ch" id="ch2" data-n="2" data-t="How much to write" data-rh="Chapter 2">
+ <div class="ch-head"><span class="num">2</span><h2>How much to write</h2></div>
+ <p class="lead">Each document you write is something the team now has to keep true, so write only what you can keep up.</p>
+ <p>Faced with a big company's documentation list, small teams tend to either give up and write nothing or adopt thirty templates and abandon them three months later. A few plain tests help decide.</p>
+
+ <h3>Write it down when</h3>
+ <ul class="l">
+  <li>the same question has come up twice. The third time, answer with a link;</li>
+  <li>the decision would be expensive to reverse, such as the database, the authentication scheme or the shape of the API;</li>
+  <li>a mistake would cost money or data, or hurt someone: payroll rules, permissions, migrations, backups;</li>
+  <li>the task is rare and important, like restoring production or renewing a certificate, jobs done once a year that nobody remembers how to do.</li>
+ </ul>
+ <h3>Skip it when</h3>
+ <ul class="l">
+  <li>the code and tests already make it clear (a plain CRUD screen needs no design document);</li>
+  <li>the information already exists somewhere else, in which case link to it instead of copying it;</li>
+  <li>nobody will read it or update it, like a separate stakeholder register for a team of three.</li>
+ </ul>
+
+ <h3>Three stages</h3>
+ <p>Documentation grows in stages, the way the software does. Stage 1 is enough to start with. Move to the next stage when you actually run into the problem it solves.</p>
+ <div class="levels">
+  <div class="lv"><div class="t">Stage 1, from day one</div><h4>The minimum</h4><div class="w">Any team size</div><ul><li>README and local setup</li><li>User stories and acceptance criteria</li><li>One-page architecture overview</li><li>Database schema and ERD</li><li>OpenAPI spec</li><li>PR template</li><li>Deployment guide</li><li>CHANGELOG</li></ul></div>
+  <div class="lv"><div class="t">Stage 2, as the team grows</div><h4>Decisions and rules</h4><div class="w">5+ developers or several modules</div><ul><li>ADRs</li><li>Glossary and business rules</li><li>Permission matrix</li><li>Feature documentation</li><li>Runbooks</li><li>Postmortems</li><li>Technical debt register</li></ul></div>
+  <div class="lv"><div class="t">Stage 3, many teams</div><h4>Knowledge platform</h4><div class="w">Many services, many clients</div><ul><li>Central documentation site</li><li>Automated checks in CI</li><li>Versioned API contracts</li><li>Service catalog</li><li>Threat models</li><li>Disaster recovery plan</li><li>Ownership and review policy</li></ul></div>
+ </div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Every document has an upkeep cost. Write it when a question keeps coming back, a decision is costly to undo, a mistake would be expensive, or a task is rare.</li><li>Start with Stage 1 and move up only when you need to.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Check your project against the Stage 1 list. Of the items you're missing, which one cost the most time last month? Start there.</p></div>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="sheet part" id="part2" data-t="Part Two: the life of a feature" data-rh="Part Two" data-part="2">
+ <div class="pn">Part Two</div>
+ <h2>The life of a feature</h2>
+ <p>The client says, "We want leave requests and approvals online." This part follows that sentence all the way to production and notes each document the team writes on the way.</p>
+ <div class="mini wide" role="img" aria-label="Stages of a feature's life">
+  <div class="box"><b>Listen</b><span>BRD, PRD, scope</span></div><div class="ar"></div>
+  <div class="box"><b>Understand</b><span>Glossary, rules, stories</span></div><div class="ar"></div>
+  <div class="box"><b>Design</b><span>Architecture, API, ADRs</span></div><div class="ar"></div>
+  <div class="box"><b>Build and verify</b><span>PRs, tests, bugs</span></div><div class="ar"></div>
+  <div class="box"><b>Run</b><span>Release, runbook, postmortem</span></div>
+ </div>
+</section>
+
+<section class="sheet ch" id="ch3" data-n="3" data-t="The first meeting: writing down the problem" data-rh="Chapter 3">
+ <div class="ch-head"><span class="num">3</span><h2>The first meeting: writing down the problem</h2></div>
+ <div class="scene"><p>The client's HR manager said: "We get around three hundred paper leave forms a month. Managers forget to sign, the Excel never reconciles, and payroll gets stuck at month end." Tania took notes. By the end of the meeting she had three pages of them and not one requirement.</p></div>
+ <p>It's too early to think about code. The first job is to answer three questions, each in its own document:</p>
+ <div class="mini" role="img" aria-label="BRD to PRD to Scope"><div class="box"><b>BRD: why?</b><span>The business problem, goals and how success is measured</span></div><div class="ar"></div><div class="box"><b>PRD: what?</b><span>What the product will contain to solve it</span></div><div class="ar"></div><div class="box"><b>Scope: how much?</b><span>What this release includes, and what it leaves out</span></div></div>
+
+ <h3>Business requirements (BRD)</h3>
+ <p>A BRD is written in business language and names no technology. Spend most care on the goals, and make them measurable: later on, they are what you'll use to decide whether the feature worked.</p>
+ <article class="ex"><div class="ex-h"><span>BRD-001</span><span class="k">Leave management</span></div><div class="ex-b">
+  <h5>End paper leave requests</h5>
+  <dl><dt>Problem</dt><dd>About 300 leave requests a month arrive on paper. Approval takes 4 days on average; balances are reconciled by hand in Excel.</dd>
+  <dt>Goals</dt><dd><ul><li>Cut average approval time from 4 days to 1.</li><li>Eliminate manual leave reconciliation before payroll.</li><li>Let every employee see their own balance.</li></ul></dd>
+  <dt>Stakeholders</dt><dd>HR, Finance, line managers, employees</dd>
+  <dt>How success is measured</dt><dd>Average approval time and number of paper requests, three months after launch.</dd></dl>
+ </div></article>
+
+ <h3>Product requirements (PRD) and scope</h3>
+ <p>The PRD lists what the product will contain: the features, who uses them, and in what priority. In the scope document, the most useful section is the list of things the release leaves out. Three months later, when the client asks whether attendance will come from the biometric machines, that list settles it.</p>
+ <div class="scope"><div class="in"><h4>In this release</h4><ul><li>Online leave requests</li><li>Manager approval</li><li>Balance view</li><li>Email notifications</li><li>Monthly HR report</li></ul></div><div class="out"><h4>Not in this release</h4><ul><li>Mobile app</li><li>Biometric attendance</li><li>Multiple companies</li><li>Automatic payroll deduction</li></ul></div></div>
+ <p>Record meeting decisions as well, one line each with who decided, when, and what. You don't need full minutes. A decision log is enough.</p>
+ <div class="code"><pre>2026-11-12  Half-day leave is in v1 — HR manager's request, Tania
+2026-11-12  Payroll integration moves to v2 — client agreed, Tania
+2026-11-19  Approver is the reporting manager — per HR policy</pre></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Before any code, write down why the feature exists, what it includes, and how much of it this release covers.</li><li>Make the goals measurable, since that is how the feature will be judged.</li><li>Keep a list of what's out of scope and a one-line-per-decision log.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Write at least three items in a "not in this release" list for your current feature, and show it to the client or product owner.</p></div>
+</section>
+
+<section class="sheet ch" id="ch4" data-n="4" data-t="Agreeing on words: glossary and business rules" data-rh="Chapter 4">
+ <div class="ch-head"><span class="num">4</span><h2>Agreeing on words</h2></div>
+ <div class="scene"><p>At the second meeting the HR manager said, "Fourteen days of leave a year." Rafi took that to mean fourteen calendar days. HR meant fourteen working days, which excludes Fridays and public holidays. Had it reached the code, it would have been a bug that was very hard to spot.</p></div>
+ <p class="lead">In ERP and HRMS projects, the worst bugs tend to come from business terms that two people understood differently.</p>
+
+ <h3>Glossary</h3>
+ <p>A glossary is the project's dictionary. It gives each important business term exactly one meaning. If you take variable names from it as well, HR, developers and QA end up using the same words for the same things.</p>
+ <div class="scroll"><table><thead><tr><th>Term</th><th>Meaning in this project</th><th>In code</th></tr></thead><tbody>
+  <tr><td>Working day</td><td>Any day except Fridays and the client's declared holidays</td><td class="mono">workingDay</td></tr>
+  <tr><td>Leave type</td><td>Annual, Sick or Casual, each with its own yearly quota</td><td class="mono">LeaveType</td></tr>
+  <tr><td>Balance</td><td>The yearly quota minus days taken and days reserved</td><td class="mono">availableDays</td></tr>
+  <tr><td>Reserved</td><td>Days held for pending requests</td><td class="mono">reservedDays</td></tr>
+  <tr><td>Approver</td><td>The employee's reporting manager, who approves the request</td><td class="mono">approverId</td></tr>
+  <tr><td>Carry-forward</td><td>Unused annual leave moved to next year (max 5 days)</td><td class="mono">carryForwardDays</td></tr>
+ </tbody></table></div>
+
+ <h3>Numbered business rules</h3>
+ <p>Give every business rule a permanent ID. Stories, tests, code comments and bug reports can then all refer to the same rule, and when a rule changes you can search for everything that depends on it.</p>
+ <div class="scroll"><table><thead><tr><th>ID</th><th>Rule</th><th>Source</th></tr></thead><tbody>
+  <tr><td class="mono">BR-LV-01</td><td>A request can't be submitted without enough balance.</td><td>HR policy §3</td></tr>
+  <tr><td class="mono">BR-LV-02</td><td>Two requests can't overlap on the same day.</td><td>HR policy §3</td></tr>
+  <tr><td class="mono">BR-LV-03</td><td>Nobody can approve their own request.</td><td>Audit rule</td></tr>
+  <tr><td class="mono">BR-LV-04</td><td>Submitting reserves the days; rejection or cancellation releases them.</td><td>ADR-003</td></tr>
+  <tr><td class="mono">BR-LV-05</td><td>If the approver is inactive, the request goes to their own manager.</td><td>Meeting 2026-11-19</td></tr>
+ </tbody></table></div>
+ <div class="note"><p>Keep rules in one place, sometimes called a single source of truth. The PRD, the feature doc and the tests refer to a rule by its ID and don't restate it. If the same rule is copied into five places, changing one leaves the other four out of date.</p></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Give each important business term one written meaning, and use that name in the code.</li><li>Give each rule a permanent ID and a source, keep the rules in one file, and refer to them everywhere else by ID.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Pick five words in your project that business people and developers use differently. Those are the first five lines of your glossary.</p></div>
+</section>
+
+<section class="sheet ch" id="ch5" data-n="5" data-t="From requirement to user story" data-rh="Chapter 5">
+ <div class="ch-head"><span class="num">5</span><h2>From requirement to user story</h2></div>
+ <p class="lead">To check a requirement, ask whether Imran could write a test case from it.</p>
+ <h3>User stories and acceptance criteria</h3>
+ <p>A user story says who wants what, and why. Most of the useful detail sits in the acceptance criteria, which tell the developer when the work is done and tell QA what to check. If you write them in the form <em>Given / When / Then</em>, each criterion can be turned straight into a test.</p>
+ <article class="ex"><div class="ex-h"><span>HRMS-124</span><span class="k">User story</span></div><div class="ex-b">
+  <h5>As an employee, I want to request leave online, so that I don't have to chase HR.</h5>
+  <dl><dt>AC-1 · Successful request</dt><dd><strong>Given</strong> my annual balance is 5 days, <strong>when</strong> I request 3 days, <strong>then</strong> a Pending request is created and 3 days are reserved. <span class="ref">BR-LV-04</span></dd>
+  <dt>AC-2 · Insufficient balance</dt><dd><strong>Given</strong> my balance is 2 days, <strong>when</strong> I request 3, <strong>then</strong> the request isn't submitted and I see "Annual leave: 2 days left". <span class="ref">BR-LV-01</span></dd>
+  <dt>AC-3 · Overlap</dt><dd><strong>Given</strong> I have a request for 10 December, <strong>when</strong> I request 9 to 11 December, <strong>then</strong> the request isn't submitted. <span class="ref">BR-LV-02</span></dd>
+  <dt>AC-4 · Notification</dt><dd><strong>When</strong> a request is submitted, <strong>then</strong> the approver gets an email within one minute.</dd></dl>
+ </div></article>
+
+ <h3>Non-functional requirements in numbers</h3>
+ <p>Words like "fast", "secure" and "always up" can't be tested. Give each one a number so it can be.</p>
+ <div class="vs">
+  <div class="w"><h5>✕ Vague</h5><ul class="l"><li>The system must be fast.</li><li>Passwords must be secure.</li><li>The system must always be available.</li></ul></div>
+  <div class="s"><h5>✓ Testable</h5><ul class="l"><li>95% of leave API requests respond within 500 ms with 200 concurrent users.</li><li>Passwords are hashed with Argon2id and never logged.</li><li>99.5% monthly uptime between 8 a.m. and 8 p.m.</li></ul></div>
+ </div>
+
+ <h3>One big SRS, or small pieces?</h3>
+ <p>The full SRS taught at university is still worth writing for fixed-price contracts and regulated industries. Its international standard is now ISO/IEC/IEEE 29148, which replaced the older IEEE 830. Agile teams more often keep requirements in pieces, with rules in a rules document, stories and criteria in the issue tracker, and NFRs on their own page. That works as long as IDs connect the pieces.</p>
+ <div class="scroll"><table><thead><tr><th>Rule</th><th>Story and criterion</th><th>Test</th></tr></thead><tbody>
+  <tr><td class="mono">BR-LV-01</td><td>HRMS-124 · AC-2</td><td class="mono">TC-002</td></tr>
+  <tr><td class="mono">BR-LV-02</td><td>HRMS-124 · AC-3</td><td class="mono">TC-003</td></tr>
+  <tr><td class="mono">BR-LV-03</td><td>HRMS-125 · AC-2</td><td class="mono">TC-004</td></tr>
+ </tbody></table></div>
+ <p class="cap">This small table is a traceability matrix. When a rule changes, it shows which stories and tests to revisit.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Acceptance criteria carry the real requirements, and Given/When/Then turns each into a test.</li><li>Every non-functional requirement needs a number.</li><li>Requirements can live in several places if IDs connect them.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Pick one story from your backlog. Could you write a test from its acceptance criteria right now? If not, rewrite them as Given/When/Then.</p></div>
+</section>
+
+<section class="sheet ch" id="ch6" data-n="6" data-t="Design: architecture, data, permissions, API" data-rh="Chapter 6">
+ <div class="ch-head"><span class="num">6</span><h2>Design: architecture, data, permissions, API</h2></div>
+ <p class="lead">A design document should give a newcomer, in one sitting, a picture of where each part lives and which parts talk to each other.</p>
+ <h3>Architecture on one page</h3>
+ <p>Nadia keeps the architecture overview to one page and puts a diagram at the top. For more detail, the C4 model describes four levels: Context (the system and the people and services around it), Container (frontend, backend, database), Component (modules inside the backend) and Code. Most teams only ever need the first two.</p>
+ <div class="arch" role="img" aria-label="Browser to Next.js, Express.js API, Prisma and PostgreSQL; Redis beside the API">
+  <div class="node">Staff and HR<small>Browser</small></div>
+  <div class="node">Frontend<small>Next.js</small></div>
+  <div class="node">Backend API<small>Express.js</small></div>
+  <div class="node">ORM<small>Prisma</small></div>
+  <div class="node db">Database<small>PostgreSQL</small></div>
+ </div>
+ <div class="arch-side"><div class="node">Cache and notification queue<small>Redis</small></div></div>
+ <p class="cap">Figure: the HRMS container view. Note where Redis sits, because it comes back in Chapter 11.</p>
+
+ <h3>The data model</h3>
+ <div class="erd">
+  <div class="ent"><h6>Employee</h6><ul><li class="pk">id  UUID  PK</li><li>name</li><li class="fk">manager_id  FK</li></ul></div>
+  <div class="rel" role="img" aria-label="one to many"><span>1</span><i></i><span>∗</span></div>
+  <div class="ent"><h6>LeaveRequest</h6><ul><li class="pk">id  UUID  PK</li><li class="fk">employee_id  FK</li><li class="fk">leave_type_id  FK</li><li>start_date · end_date</li><li>days · status</li></ul></div>
+  <div class="rel" role="img" aria-label="many to one"><span>∗</span><i></i><span>1</span></div>
+  <div class="ent"><h6>LeaveType</h6><ul><li class="pk">id  UUID  PK</li><li>name</li><li>yearly_quota</li></ul></div>
+ </div>
+ <p>Column names and types are already in the Prisma schema. Copying them into a table gains nothing, and the copy goes stale as soon as the schema changes. Write down what the schema can't express: <code>days</code> counts working days, not calendar days (see the glossary), and <code>status</code> only ever moves <code>PENDING → APPROVED | REJECTED | CANCELLED</code>, never back.</p>
+
+ <h3>Permission matrix</h3>
+ <p>In an HRMS, who can see and do what is a security question and also part of the agreement with the client. A single table is easy to review, and tests can be written directly from it.</p>
+ <div class="scroll"><table class="pm"><thead><tr><th>Action</th><th>Employee</th><th>Manager</th><th>HR Admin</th></tr></thead><tbody>
+  <tr><td>Submit own request</td><td class="y"><span class="sr">Yes</span></td><td class="y"><span class="sr">Yes</span></td><td class="y"><span class="sr">Yes</span></td></tr>
+  <tr><td>Approve team's requests</td><td class="n"><span class="sr">No</span></td><td class="y"><span class="sr">Yes</span></td><td class="y"><span class="sr">Yes</span></td></tr>
+  <tr><td>Approve own request</td><td class="n"><span class="sr">No</span></td><td class="n"><span class="sr">No</span></td><td class="n"><span class="sr">No</span></td></tr>
+  <tr><td>Change someone's balance</td><td class="n"><span class="sr">No</span></td><td class="n"><span class="sr">No</span></td><td class="y"><span class="sr">Yes</span></td></tr>
+  <tr><td>See all-staff reports</td><td class="n"><span class="sr">No</span></td><td class="n"><span class="sr">No</span></td><td class="y"><span class="sr">Yes</span></td></tr>
+ </tbody></table></div>
+
+ <h3>Write the API contract first</h3>
+ <p>API documentation kept in a separate Word file is usually out of date within a couple of weeks. An <strong>OpenAPI spec</strong> avoids that: the same YAML file serves as the documentation, the contract the frontend codes against, and the input for automated tests. Swagger UI renders it as an interactive page.</p>
+ <div class="code"><pre>paths:
+  /api/v1/leaves:
+    post:
+      summary: Create a leave request
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLeave' }
+      responses:
+        '201': { description: Created, status PENDING }
+        '400': { description: Validation failed (BR-LV-01) }
+        '403': { description: Not allowed for this role }
+        '409': { description: Overlaps an existing request (BR-LV-02) }</pre></div>
+ <p>The error responses cite rule IDs, so the frontend developer can see which rule causes each error and check the glossary when writing the message the user sees.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Keep the architecture overview to one page, with the diagram first.</li><li>Document what the schema means, not what it already lists.</li><li>Use a permission matrix for access, and an OpenAPI spec as the API documentation.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Draw a five-row permission matrix for three roles in your system. If the team disagrees about a cell, write an ADR for it.</p></div>
+</section>
+
+<section class="sheet ch" id="ch7" data-n="7" data-t="Recording decisions: ADRs" data-rh="Chapter 7">
+ <div class="ch-head"><span class="num">7</span><h2>Recording decisions: ADRs</h2></div>
+ <div class="scene"><p>In design review, Rafi asked: "If two managers approve two requests from the same employee at the same moment, can the balance go negative?" The team talked for half an hour, came up with three options and picked one. Nadia said, "Write it down now. In six months someone will ask why, and none of us will remember."</p></div>
+ <p>An <strong>Architecture Decision Record (ADR)</strong> is a one-page note recording the problem, the options, the choice, and its cost. Of these, the options section repays the effort most often: when someone later asks why the team didn't take another route, the answer is already written.</p>
+ <article class="ex"><div class="ex-h"><span>ADR-003</span><span class="k">2026-11-20 · Nadia, Rafi</span></div><div class="ex-b">
+  <p class="meta"><span class="stamp ok">ACCEPTED</span></p>
+  <h5>Reserve balance when a request is submitted</h5>
+  <dl><dt>Context</dt><dd>If several requests from one employee are approved together, total leave can exceed the balance.</dd>
+  <dt>Options</dt><dd><ul><li><strong>A.</strong> Check the balance only at approval. Simple, but two simultaneous approvals slip through.</li><li><strong>B.</strong> Reserve the days on submission. The balance shown is always correct.</li><li><strong>C.</strong> Lock the row at approval. Correct, but employees see a misleading balance when they submit.</li></ul></dd>
+  <dt>Decision</dt><dd>Option B. Balance = quota − taken − reserved.</dd>
+  <dt>Consequences</dt><dd>Rejection and cancellation must release reservations; a <code>reserved_days</code> migration is needed; rule BR-LV-04 is added.</dd></dl>
+ </div></article>
+ <h3>How an ADR changes over time</h3>
+ <p>Nobody deletes an ADR. When a decision changes, the team writes a new ADR and marks the old one "Superseded by ADR-00X", so the repository keeps the full history of how the thinking developed.</p>
+ <div class="mini" role="img" aria-label="Proposed to Accepted to Superseded"><div class="box"><b>Proposed</b><span>Open for discussion in a PR</span></div><div class="ar"></div><div class="box ok"><b>Accepted</b><span>Merged, and now the rule</span></div><div class="ar"></div><div class="box no"><b>Superseded</b><span>Replaced by a newer ADR, which it links to</span></div></div>
+ <p>Write an ADR for anything expensive to undo: the database, authentication, monolith or separate services, caching, multi-tenancy, how you deploy. Also write one whenever the team genuinely disagreed.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Write a one-page ADR for each decision that would be costly to reverse, and include the options you rejected and what the choice costs.</li><li>Never delete an ADR. A new one supersedes it.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Pick an old, big decision in your project, such as the database or the framework. Using the template in Appendix A, write it up as ADR-001 from what you remember.</p></div>
+</section>
+
+<section class="sheet ch" id="ch8" data-n="8" data-t="While writing code: feature docs, comments, PRs" data-rh="Chapter 8">
+ <div class="ch-head"><span class="num">8</span><h2>While writing code</h2></div>
+ <p class="lead">Documentation costs least when you write it during the work. If you wait until the end, you'll have forgotten half of it and won't want to write the rest.</p>
+ <h3>One page per module</h3>
+ <p>Each major module gets one Markdown file in the repository, here <code>docs/features/leave.md</code>. It is where a newcomer starts reading about the module. It doesn't repeat the rules or the API. It describes briefly what the module does and links to everything else.</p>
+ <article class="ex"><div class="ex-h"><span>docs/features/leave.md</span><span class="k">owner: Nadia</span></div><div class="ex-b">
+  <h5>Leave management</h5>
+  <dl><dt>What it does</dt><dd>Employees request leave, their reporting manager approves or rejects, and balances reconcile automatically.</dd>
+  <dt>Where things are</dt><dd>Rules: <code>BR-LV-01…05</code> · Decisions: <code>ADR-003</code> · API: <code>openapi.yaml#/leaves</code> · Stories: HRMS-124, 125</dd>
+  <dt>Code map</dt><dd><code>src/leave/service.ts</code> holds the rules and balance logic, <code>controller.ts</code> the HTTP layer, and <code>jobs/notify.ts</code> the email queue.</dd>
+  <dt>Careful</dt><dd>Never update balances directly; always go through <code>LeaveService.reserve()</code> and <code>release()</code>.</dd></dl>
+ </div></article>
+ <p>Put the workflow diagram in the feature doc as well. Most readers follow a drawn workflow faster than a written one.</p>
+ <div class="mini four" role="img" aria-label="Submit, review, approved or rejected, notify"><div class="box"><b>Submit</b><span>Employee sends a request; days reserved</span></div><div class="ar"></div><div class="box"><b>Review</b><span>The reporting manager reviews</span></div><div class="ar"></div><div class="fork"><div class="box ok"><b>Approved</b><span>Reserved days deducted for good</span></div><div class="box no"><b>Rejected</b><span>Reserved days released</span></div></div><div class="ar"></div><div class="box"><b>Notify</b><span>Employee gets an email</span></div></div>
+
+ <h3>What a code comment should say</h3>
+ <div class="vs">
+  <div class="w"><h5>✕ Repeats the code</h5><div class="code"><pre>// subtract reserved from balance
+available = quota - used - reserved;</pre></div></div>
+  <div class="s"><h5>✓ Explains the reason</h5><div class="code"><pre>// Reserved days count as spent so two
+// pending requests can't overbook.
+// See ADR-003, BR-LV-04.
+available = quota - used - reserved;</pre></div></div>
+ </div>
+ <p>Add a comment where the code enforces a business rule (with the rule's ID), where a solution looks odd, around security-sensitive code, on temporary workarounds (saying when they can be removed), and on how to call a public function.</p>
+
+ <h3>The pull request description</h3>
+ <p>Two people will read a PR description: today's reviewer, and someone who reaches it through <code>git blame</code> a year later. Both want to know what changed, why, and how it was checked. Put documentation changes in the same PR as the code. A separate "update the docs" ticket rarely gets done.</p>
+ <div class="code"><pre>## What and why
+Leave request submit flow (HRMS-124). Reserves days on submit per ADR-003.
+
+## Changes
+- POST /api/v1/leaves with BR-LV-01, BR-LV-02 validation
+- Migration: add reserved_days to leave_balance
+
+## How it was verified
+- Unit: LeaveService.reserve / release
+- Integration: TC-001…TC-003
+- Manual: submitted 3-day leave as test employee, saw PENDING + email
+
+## Docs
+- [x] openapi.yaml   - [x] docs/features/leave.md   - [ ] N/A
+
+## Deploy notes
+Run migration before deploying the API.</pre></div>
+ <p>If commit messages follow <strong>Conventional Commits</strong> (<code>feat(leave): …</code>, <code>fix(payroll): …</code>), most of the changelog can be generated later.</p>
+ <div class="note"><p>Jira or Linear tracks what work remains. Documentation describes how the system works now. Once a ticket closes, whatever it taught the team is hard to find again, so copy anything worth keeping into the repository.</p></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Give each major module a one-page feature doc that links to the rest.</li><li>Use comments to explain reasons, and cite rule and ADR IDs.</li><li>Change the docs in the same PR as the code.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>If your repository has no <code>.github/pull_request_template.md</code>, copy the one from Appendix A. It takes ten minutes and improves every PR after it.</p></div>
+</section>
+
+<section class="sheet ch" id="ch9" data-n="9" data-t="Verification: tests, and a bug that led to a decision" data-rh="Chapter 9">
+ <div class="ch-head"><span class="num">9</span><h2>Verification: tests, and a bug that led to a decision</h2></div>
+ <p class="lead">Because the acceptance criteria were written carefully, Imran's test cases take very little extra work.</p>
+ <div class="scroll"><table><thead><tr><th>Test</th><th>Given</th><th>Action</th><th>Expected</th><th>Source</th></tr></thead><tbody>
+  <tr><td class="mono">TC-001</td><td>Balance 5 days</td><td>Request 3 days</td><td>Pending; 3 days reserved</td><td>AC-1</td></tr>
+  <tr><td class="mono">TC-002</td><td>Balance 2 days</td><td>Request 3 days</td><td>Not submitted; message shown</td><td>AC-2</td></tr>
+  <tr><td class="mono">TC-003</td><td>Request exists for 10 Dec</td><td>Request 9 to 11 Dec</td><td>409 Conflict</td><td>AC-3</td></tr>
+  <tr><td class="mono">TC-004</td><td>Manager is the requester</td><td>Approve own request</td><td>403 Forbidden</td><td>BR-LV-03</td></tr>
+ </tbody></table></div>
+
+ <h3>One bug, three documents</h3>
+ <div class="scene"><p>On staging, Imran noticed that clicking Approve twice in quick succession deducted the leave twice. It looked minor, but once payroll used those balances, someone's salary would have been docked.</p></div>
+ <article class="ex"><div class="ex-h"><span>BUG-042</span><span class="k">Staging · Imran</span></div><div class="ex-b">
+  <p class="meta"><span class="stamp hi">HIGH SEVERITY</span></p>
+  <h5>Double-clicking Approve deducts balance twice</h5>
+  <dl><dt>Steps to reproduce</dt><dd>Log in as a manager, open a pending request, and click Approve twice within 300 ms.</dd>
+  <dt>Expected</dt><dd>3 days deducted once.</dd><dt>Actual</dt><dd>6 days deducted; request status set to APPROVED once.</dd>
+  <dt>Root cause</dt><dd>The approve endpoint isn't idempotent: both requests deduct the days before the status is checked.</dd></dl>
+ </div></article>
+ <p>Fixing the line of code was the quick part. The bug also led to three more documents:</p>
+ <ol class="flow">
+  <li><b>BUG-042</b><span>The problem and its root cause</span></li>
+  <li><b>ADR-004: all approval actions are idempotent</b><span>Status can only change from PENDING, and every request carries an idempotency key</span></li>
+  <li><b>TC-007: double-approve test</b><span>Catches the bug if it ever returns</span></li>
+  <li class="end"><b>CHANGELOG · Fixed</b></li>
+ </ol>
+ <p>Each one carries the ID of the one before it, so a year from now someone can trace the changelog entry back to the decision and the original bug.</p>
+ <p>Before release, the client tests the feature themselves in <strong>UAT (User Acceptance Testing)</strong>. The UAT sign-off is a one-page document listing which scenarios the client ran, what they found, and who signed it off.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Each test case points back to an acceptance criterion or rule ID.</li><li>A bug report needs the steps, the expected and actual results, and the root cause.</li><li>A serious bug often ends in a new ADR and a new regression test.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Take a bug you fixed last month. Did it get a regression test? If not, write one now.</p></div>
+</section>
+
+<section class="sheet ch" id="ch10" data-n="10" data-t="Release: deploying, rolling back, and two audiences" data-rh="Chapter 10">
+ <div class="ch-head"><span class="num">10</span><h2>Release: deploying, rolling back, and two audiences</h2></div>
+ <p class="lead">Test a deployment guide this way: if Nadia were on leave, could Rafi follow it and deploy safely?</p>
+ <h3>Deployment guide and environment</h3>
+ <p>The guide lists what to run and in which order, how to confirm each step worked, and where to stop if it didn't. Give the actual commands so people can paste them, rather than an instruction like "migrate the database".</p>
+ <div class="code"><pre># 1. Take a backup and confirm it succeeded
+# 2. Migrate (before deploying — see ADR-003)
+npx prisma migrate deploy
+# 3. Build and start
+npm ci && npm run build && npm run start
+# 4. Verify: expect 200
+curl -fsS https://hr.example.com/health</pre></div>
+ <p>List every environment variable in <code>.env.example</code> with its name, purpose and an example value. Real secrets never go in that file; passwords and keys belong in a secret manager.</p>
+ <div class="code"><pre>DATABASE_URL=postgresql://user:pass@localhost:5432/hrms   # required
+REDIS_URL=redis://localhost:6379                          # required: cache + queue
+JWT_SECRET=change-me                                      # required, 32+ chars
+SMTP_HOST=                                                # optional: blank = log emails</pre></div>
+
+ <h3>Rolling back database changes</h3>
+ <p>Rolling back code is easy: you run the previous Docker image. If a migration has already dropped a column, though, the old code won't run. Make database changes in three steps instead, so that you can safely go back at any point:</p>
+ <div class="mini" role="img" aria-label="Expand, then Migrate, then Contract"><div class="box"><b>Expand</b><span>Add the new column. The old code still works.</span></div><div class="ar"></div><div class="box"><b>Migrate</b><span>Deploy the new code and copy old data into the new column.</span></div><div class="ar"></div><div class="box"><b>Contract</b><span>When rollback is no longer needed, drop the old column in a later release.</span></div></div>
+ <p>The rollback plan says when to roll back, who makes the call, which commands to run, and what happens to the data.</p>
+
+ <h3>Release notes and the changelog</h3>
+ <p>Release notes and changelogs report the same changes, which is why people mix them up. They are written for different readers. Here is one release written both ways:</p>
+ <div class="vs neutral">
+  <div><h5>Release notes, for HR and staff</h5><p><strong>December update</strong></p><ul class="l"><li>You can now request leave online, and your manager is notified by email.</li><li>Your dashboard shows how much leave you have left.</li><li>Fixed: approving a request twice in quick succession used to deduct the leave twice.</li></ul></div>
+  <div><h5>CHANGELOG, for developers</h5><div class="code"><pre>## [1.4.0] - 2026-12-07
+### Added
+- POST /api/v1/leaves (HRMS-124)
+- reserved_days on leave_balance
+### Fixed
+- Double deduction on repeated
+  approve (BUG-042, ADR-004)
+### Security
+- Bump jsonwebtoken to 9.0.2</pre></div></div>
+ </div>
+ <p>Many teams use the <a href="https://keepachangelog.com/">Keep a Changelog</a> headings: Added, Changed, Fixed, Removed and Security.</p>
+
+ <div class="sum"><h4>Summary</h4><ul><li>A deployment guide gives real commands and a check after each step.</li><li><code>.env.example</code> lists every variable and contains no real secrets.</li><li>Change the database in Expand, Migrate, Contract order, and write release notes and the changelog for their separate readers.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Ask the newest person on your team to deploy to staging using only the guide, while you sit beside them without helping. Wherever they get stuck, the guide needs more.</p></div>
+</section>
+
+<section class="sheet ch" id="ch11" data-n="11" data-t="In production: runbooks and postmortems" data-rh="Chapter 11">
+ <div class="ch-head"><span class="num">11</span><h2>In production: runbooks and postmortems</h2></div>
+ <div class="scene"><p>Two weeks after release, at 9:40 on a Tuesday morning, HR phoned: "No manager has had a request email since this morning." Requests were being saved, but no notifications were going out. It took two hours to find the cause. Redis had run out of memory, and while evicting cache entries to make room it had also deleted jobs from the notification queue.</p></div>
+ <h3>Runbooks</h3>
+ <p>Write a runbook for someone who has just been woken up, is under pressure, and may not know the system well. Keep the explanation short and the steps explicit, and after each step say what they should see if things are fine.</p>
+ <article class="ex"><div class="ex-h"><span>RUNBOOK-004</span><span class="k">Notification queue</span></div><div class="ex-b">
+  <h5>Notifications aren't being sent</h5>
+  <dl><dt>Symptoms</dt><dd>Requests are saved but approvers get no email; queue depth is rising.</dd>
+  <dt>Check</dt><dd><ol style="margin:.2em 0;padding-left:1.3em"><li>Run <code>redis-cli INFO memory</code>. Is <code>used_memory</code> close to <code>maxmemory</code>?</li><li>Look for <code>OOM</code> or <code>job not found</code> in the worker log.</li><li>Send a test email through SMTP to rule out the mail server.</li></ol></dd>
+  <dt>Fix</dt><dd>If memory is full, delete cache keys (<code>leave:cache:*</code>) but never queue keys, then restart the worker.</dd>
+  <dt>Confirm</dt><dd>Submit a test request. The email should arrive within a minute.</dd>
+  <dt>Not fixed in 30 minutes</dt><dd>Call Nadia, and tell HR that requests are safe and only the emails are delayed.</dd></dl>
+ </div></article>
+
+ <h3>Postmortems</h3>
+ <p>Once the incident is over, write a postmortem so the same thing doesn't happen again. Keep it <strong>blameless</strong>: ask what weakness in the system allowed the mistake, and leave individuals out of it. If people get blamed, the next mistake gets hidden.</p>
+ <article class="ex"><div class="ex-h"><span>POSTMORTEM-2026-12-15</span><span class="k">Severity 2</span></div><div class="ex-b">
+  <h5>Notifications down for two hours</h5>
+  <dl><dt>Impact</dt><dd>Emails for 37 requests were delayed. No requests or data were lost.</dd>
+  <dt>Timeline</dt><dd>09:40 HR calls · 10:15 cause identified · 11:20 fixed and queue drained</dd>
+  <dt>Root cause</dt><dd>Cache and queue share one Redis instance. When memory fills, the eviction policy deletes queue keys as well.</dd>
+  <dt>Went well</dt><dd>Requests were safe in the database, and HR was told quickly.</dd>
+  <dt>Went badly</dt><dd>There was no alert on queue depth, so users noticed before we did.</dd>
+  <dt>Actions</dt><dd><ul><li>Alert when queue depth exceeds 100. Rafi, 22 Dec</li><li>Separate Redis instance for the queue (ADR-005). Nadia, January</li><li>Write RUNBOOK-004. Done</li></ul></dd></dl>
+ </div></article>
+ <p>The architecture diagram in Chapter 6 labelled Redis "Cache and notification queue", so the risk was visible two months earlier to anyone who read it with that question in mind.</p>
+
+ <h3>Technical debt register</h3>
+ <p>This is a list of the shortcuts taken under deadline pressure, with the risk each one carries and how urgent it is. Debt that nobody writes down never gets scheduled.</p>
+ <div class="scroll"><table><thead><tr><th>ID</th><th>Debt</th><th>Risk</th><th>Priority</th></tr></thead><tbody>
+  <tr><td class="mono">TD-001</td><td>Cache and queue share one Redis</td><td>Notifications can stop again</td><td><span class="pri h">High</span></td></tr>
+  <tr><td class="mono">TD-002</td><td>Report query has no index</td><td>Monthly report slows as headcount grows</td><td><span class="pri m">Medium</span></td></tr>
+  <tr><td class="mono">TD-003</td><td>Email templates live in code</td><td>HR can't edit the wording themselves</td><td><span class="pri lo">Low</span></td></tr>
+ </tbody></table></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>A runbook gives someone under pressure the steps, a check after each, and who to call.</li><li>A postmortem looks for weaknesses in the system and ends with actions that each have an owner and a date.</li><li>Write technical debt down, or it won't get scheduled.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Write a runbook for the production problem that happened most often last year, and ask whoever is next on call to read it.</p></div>
+</section>
+
+<section class="sheet ch" id="ch12" data-n="12" data-t="Handover: users and new developers" data-rh="Chapter 12">
+ <div class="ch-head"><span class="num">12</span><h2>Handover: users and new developers</h2></div>
+ <p class="lead">At handover, you check, organise and pass on the documents the team has kept all along. Very little should need writing from scratch.</p>
+ <h3>The client package</h3>
+ <div class="scroll"><table><thead><tr><th>Document</th><th>For</th><th>Contains</th></tr></thead><tbody>
+  <tr><td>User guide</td><td>Staff and managers</td><td>Short task-based instructions such as "How to request leave", with screenshots</td></tr>
+  <tr><td>Admin guide</td><td>HR admin</td><td>Adding staff, changing leave types and quotas, running reports</td></tr>
+  <tr><td>Known limitations</td><td>Client and support</td><td>What doesn't work yet, and when it's planned</td></tr>
+  <tr><td>UAT sign-off</td><td>Client management</td><td>Verified scenarios and signature</td></tr>
+  <tr><td>Support and access</td><td>IT</td><td>Whom to call, which account belongs to whom, where secrets live</td></tr>
+ </tbody></table></div>
+ <div class="note"><p>Screenshots in the user guide must not show real employee names, salaries or national ID numbers. Take them with demo data, or blur those fields.</p></div>
+
+ <h3>A new developer's first day</h3>
+ <div class="scene"><p>Rafi spent his first week asking where things were. When the next developer was about to join, he wrote them the single page he wished he'd been given.</p></div>
+ <ol class="life">
+  <li><span class="dot">1</span><div><b>README</b><span>What the system is and how to run it locally. You should have it running within an hour.</span></div></li>
+  <li><span class="dot">2</span><div><b>Architecture overview</b><span>The one-page diagram showing where each part lives.</span></div></li>
+  <li><span class="dot">3</span><div><b>Glossary</b><span>The business terms. The code is hard to follow without them.</span></div></li>
+  <li><span class="dot">4</span><div><b>Feature doc for your module</b><span>With links to its rules, ADRs and API.</span></div></li>
+  <li><span class="dot">5</span><div><b>The list of ADRs</b><span>Reading just the titles explains most of why the system is built the way it is.</span></div></li>
+  <li><span class="dot">6</span><div><b>Your first PR</b><span>Fix something wrong or unclear in the docs. A newcomer notices these more easily than anyone.</span></div></li>
+ </ol>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Assemble the handover package from documents kept up during the project, and use task-based user guides with no real personal data in the screenshots.</li><li>Write down the order a new developer should read things in, and let their first PR be a docs fix.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Write your project's onboarding order in six lines. Any line with nothing to link to points at the next document you need.</p></div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="sheet part" id="part3" data-t="Part Three: keeping documentation useful" data-rh="Part Three" data-part="3">
+ <div class="pn">Part Three</div>
+ <h2>Keeping documentation useful</h2>
+ <p>Documenting one feature well is the easier half. The harder half is keeping documentation accurate for years while many different people change the system.</p>
+</section>
+
+<section class="sheet ch" id="ch13" data-n="13" data-t="Where it lives and who writes it" data-rh="Chapter 13">
+ <div class="ch-head"><span class="num">13</span><h2>Where it lives and who writes it</h2></div>
+ <p class="lead">Anything that changes when the code changes should live next to the code.</p>
+ <div class="tools">
+  <div><b>Repository</b><span>README, feature docs, ADRs, OpenAPI, runbooks, CHANGELOG, glossary and rules. They are reviewed and versioned with the code. (GitHub, GitLab)</span></div>
+  <div><b>Wiki</b><span>BRD, PRD, meeting decisions and pages shared with the client: the material business people write or read. (Notion, Confluence)</span></div>
+  <div><b>Issue tracker</b><span>Stories, acceptance criteria, bugs and sprints, which close when the work is done. (Jira, Linear, GitHub Issues)</span></div>
+  <div><b>Documentation site</b><span>A searchable website built from the repository's Markdown, worth adding once the team grows. (MkDocs, Docusaurus)</span></div>
+ </div>
+ <p>With a familiar repository layout, newcomers can guess where things are:</p>
+ <div class="code"><pre>hrms/
+├── README.md               # start here
+├── CHANGELOG.md
+├── .env.example
+├── docs/
+│   ├── architecture.md     # one-page overview
+│   ├── glossary.md
+│   ├── rules/leave.md      # BR-LV-01…
+│   ├── adr/
+│   │   ├── 0003-reserve-on-submit.md
+│   │   └── 0004-idempotent-approvals.md
+│   ├── features/leave.md
+│   ├── runbooks/notification-queue.md
+│   └── onboarding.md
+├── openapi.yaml
+└── .github/pull_request_template.md</pre></div>
+ <p>You don't need every folder on day one. Create <code>adr/</code> the day you write your first ADR.</p>
+
+ <h3>Who writes</h3>
+ <p>The person who knows the subject best at the time writes the first draft. In a small team one person covers several of these roles, and every document still needs one named <strong>owner</strong>. When a document belongs to the whole team, nobody updates it.</p>
+ <div class="scroll"><table><thead><tr><th>Role</th><th>Writes and maintains</th></tr></thead><tbody>
+  <tr><td>Business Analyst / PM</td><td>BRD, PRD, scope, glossary, business rules</td></tr>
+  <tr><td>Tech Lead / Architect</td><td>Architecture overview, major ADRs, permission matrix</td></tr>
+  <tr><td>Developer</td><td>Feature docs, smaller ADRs, OpenAPI, code comments, PRs</td></tr>
+  <tr><td>QA</td><td>Test cases, bug reports, UAT</td></tr>
+  <tr><td>DevOps / on-call</td><td>Deployment guide, runbooks, postmortems</td></tr>
+  <tr><td>Support / technical writer</td><td>User and admin guides, known limitations</td></tr>
+ </tbody></table></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Keep what changes with the code in the repository, business writing in the wiki, and work in progress in the tracker.</li><li>Use a familiar folder layout, and give every document one named owner.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Write an owner's name beside your five most important documents. The ones you can't put a name to are the most likely to go stale.</p></div>
+</section>
+
+<section class="sheet ch" id="ch14" data-n="14" data-t="Writing clearly" data-rh="Chapter 14">
+ <div class="ch-head"><span class="num">14</span><h2>Writing clearly</h2></div>
+ <p class="lead">People skip documentation that is hard to read, and a document nobody reads helps nobody.</p>
+ <h3>Five habits</h3>
+ <ol class="l">
+  <li>Decide who the reader is. A page written for the HR manager and the developer at once serves neither well.</li>
+  <li>Put the answer first. The opening line should say what the page covers and what the main point is.</li>
+  <li>Be specific. Write "within one minute" rather than "shortly", and "the reporting manager" rather than "the relevant person".</li>
+  <li>Give each page one job. Teaching, walking someone through a task, providing facts and explaining reasons are four different jobs (see Diátaxis below).</li>
+  <li>Use the glossary's terms. If one page says "approver" and another says "supervisor", readers will assume two different people.</li>
+ </ol>
+ <div class="vs">
+  <div class="w"><h5>✕ Before</h5><p>This section provides various information regarding leave which may be useful in future. If required, the relevant person may be contacted for further details.</p></div>
+  <div class="s"><h5>✓ After</h5><p>Leave requests are approved by the employee's reporting manager. If that manager is inactive, the request goes to their own manager (BR-LV-05).</p></div>
+ </div>
+
+ <h3>Diátaxis: four kinds of page</h3>
+ <p>A reader may be studying or in the middle of work, and may want to do something or to understand it. The <a href="https://diataxis.fr/">Diátaxis</a> framework uses those two distinctions to sort documentation into four kinds. A page that tries to be all four does each of them badly.</p>
+ <div class="dx"><div class="top"><span>While studying</span><span>While working</span></div><div class="side"><span>Doing</span><span>Understanding</span></div>
+ <div class="quad">
+  <div><b>Tutorial</b><i>Learning by doing</i><span>"Run the HRMS locally on your first day."</span></div>
+  <div><b>How-to guide</b><i>Steps for one task</i><span>"Add a new leave type."</span></div>
+  <div><b>Explanation</b><i>The reasons behind a design</i><span>"Why balance is reserved at submission."</span></div>
+  <div><b>Reference</b><i>Facts to look up</i><span>OpenAPI, the glossary, the list of env variables.</span></div>
+ </div></div>
+ <p class="cap">The top row is for doing and the bottom row for understanding. The left column serves readers who are learning, and the right column serves readers in the middle of a task.</p>
+
+ <h3>Diagrams as text</h3>
+ <p>When a diagram is saved as an image, nobody updates it, because nobody knows where the source file is or which tool drew it. Write diagrams as text with <strong>Mermaid</strong> instead. GitHub and most documentation sites render it automatically, and changes to the diagram show up in PRs like any other change.</p>
+ <div class="code"><pre>```mermaid
+stateDiagram-v2
+  [*] --> PENDING
+  PENDING --> APPROVED
+  PENDING --> REJECTED
+  PENDING --> CANCELLED
+```</pre></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Choose the reader, put the answer first, and be specific.</li><li>Give each page one of the four Diátaxis jobs, and keep diagrams as text so they get reviewed and updated with the code.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Reread the first paragraph of your README. Do the first two lines say what the project is and how to run it? If not, rewrite them.</p></div>
+</section>
+
+<section class="sheet ch" id="ch15" data-n="15" data-t="Keeping documentation current" data-rh="Chapter 15">
+ <div class="ch-head"><span class="num">15</span><h2>Keeping documentation current</h2></div>
+ <p class="lead">A document goes stale when the code changes and the document stays the same. The fix is to make them change together.</p>
+ <h3>Docs-as-Code</h3>
+ <p>Handle documentation the way you handle code: same repository, same pull request, same review and same CI. A missing docs update is then caught before merge.</p>
+ <ol class="flow">
+  <li><b>Code and Markdown in one repository</b><span>The docs are versioned too</span></li>
+  <li><b>One pull request</b><span>Code changes and documentation changes together</span></li>
+  <li><b>Review</b><span>The reviewer reads the docs as well as the code</span></li>
+  <li><b>CI checks</b><span>Broken links, Markdown, the OpenAPI spec</span></li>
+  <li class="end"><b>Versioned documentation site</b></li>
+ </ol>
+ <p>A few CI checks are easy to add: a broken-link checker such as lychee, markdownlint for Markdown structure, and Redocly CLI or Spectral to validate the OpenAPI spec.</p>
+
+ <h3>Which change updates which document</h3>
+ <div class="scroll"><table><thead><tr><th>What changed</th><th>What to update</th></tr></thead><tbody>
+  <tr><td>New feature</td><td>Story, feature doc, user guide</td></tr>
+  <tr><td>API request or response</td><td>openapi.yaml</td></tr>
+  <tr><td>Database table</td><td>Migration, ERD, the feature doc's "Careful" section</td></tr>
+  <tr><td>Business rule</td><td>Rules file (the one place), affected tests</td></tr>
+  <tr><td>Role or permission</td><td>Permission matrix</td></tr>
+  <tr><td>Big technical decision</td><td>New ADR</td></tr>
+  <tr><td>New environment variable</td><td>.env.example, deployment guide</td></tr>
+  <tr><td>Production incident</td><td>Postmortem, runbook</td></tr>
+  <tr><td>Release</td><td>CHANGELOG, release notes</td></tr>
+ </tbody></table></div>
+
+ <h3>Metadata at the top of every document</h3>
+ <div class="code"><pre>---
+owner: Nadia
+status: active          # draft | active | deprecated | superseded
+last_reviewed: 2026-12-07
+---</pre></div>
+ <p>Once a quarter, hold a half-hour docs review. For each page whose <code>last_reviewed</code> date is more than six months old, the owner reads it and decides whether it's still accurate, needs an update, or should be deleted.</p>
+
+ <h3>Definition of Done</h3>
+ <p>If documentation is one of the conditions for calling a feature done, nobody has to remember it as a separate job. Tick through the checklist below, or copy it into your PR template.</p>
+ <div class="dod">
+  <div class="dod-h"><b>A feature is done when…</b><span class="c" id="dodc">0/10</span><button type="button" id="dodcopy">Copy checklist</button></div>
+  <div class="meter"><i id="dodm"></i></div>
+  <ul id="dodl"></ul>
+ </div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Change docs and code in the same PR, and let CI catch broken links and invalid specs.</li><li>Give every document an owner, a status and a last-reviewed date, and review old pages each quarter.</li><li>Include documentation in the Definition of Done.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Open the five oldest files in your docs folder and decide, for each one, whether to keep it, update it or delete it.</p></div>
+</section>
+
+<section class="sheet ch" id="ch16" data-n="16" data-t="Documentation and AI" data-rh="Chapter 16">
+ <div class="ch-head"><span class="num">16</span><h2>Documentation and AI</h2></div>
+ <p class="lead">An AI coding agent works like a very fast new developer who starts every session as if it were their first day, and good documentation helps it the same way it helps them.</p>
+ <p>Chapter 1 described three kinds of reader, and AI is the third, the machine. To brief an agent on your project, keep an instruction file at the repository root. That can be <code>AGENTS.md</code> or your tool's own file (<code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>, <code>.cursor/rules/</code>). Keep it short and link to the docs for detail.</p>
+ <div class="code"><pre># AGENTS.md
+
+## Project
+HRMS for a garment factory. Read docs/architecture.md and docs/glossary.md first.
+
+## Commands
+npm test            # must pass before any PR
+npx prisma migrate dev
+
+## Rules
+- Business rules live in docs/rules/. Cite their IDs (BR-LV-01) in code comments.
+- Never update leave balances directly; use LeaveService.reserve()/release().
+- Every API change updates openapi.yaml in the same PR.
+- Never put real employee data in tests, fixtures or screenshots.</pre></div>
+
+ <h3>Where AI helps</h3>
+ <ul class="l">
+  <li>Drafting PR descriptions and changelog entries from a diff.</li>
+  <li>Spotting mismatches between code and docs, such as an endpoint in the spec that the code doesn't implement.</li>
+  <li>Reading an old, undocumented module and drafting a first overview.</li>
+  <li>Turning meeting notes into a decision log and draft ADRs.</li>
+ </ul>
+ <div class="note"><p>Let AI write drafts, and have a person approve them. AI can produce a business rule that sounds right and doesn't match the client's actual policy, so anything about rules, permissions or money gets checked by someone who knows.</p></div>
+
+ <div class="sum"><h4>Summary</h4><ul><li>Give AI agents a short instruction file that points to your docs.</li><li>Use AI for drafts and for finding mismatches, and have a person check anything involving rules or money.</li></ul></div>
+ <div class="try"><h4>Today's task</h4><p>Write a ten-line <code>AGENTS.md</code> for your repository: where to start reading, which commands to run, and three things never to do.</p></div>
+</section>
+
+<!-- ================= APPENDICES ================= -->
+<section class="sheet ch" id="appA" data-n="A" data-t="Appendix A: starter kit" data-rh="Appendix A">
+ <div class="ch-head"><span class="num">A</span><h2>Starter kit: templates to copy</h2></div>
+ <p>These templates are short on purpose. Delete whatever you don't need, and treat them as a starting point you adapt to your project.</p>
+ <h3>README.md</h3>
+ <div class="code"><pre># Project name
+One sentence: what it does and for whom.
+
+## Run locally
+cp .env.example .env
+npm ci && npx prisma migrate dev && npm run dev
+
+## Test
+npm test
+
+## Where things are
+- docs/architecture.md — one-page overview
+- docs/glossary.md — business terms
+- docs/adr/ — why things are the way they are
+- openapi.yaml — API contract
+
+## Owner
+Team / person, and how to reach them</pre></div>
+ <h3>ADR</h3>
+ <div class="code"><pre># ADR-000X: Short decision title
+Status: Proposed | Accepted | Superseded by ADR-00Y
+Date: YYYY-MM-DD    Deciders: names
+
+## Context
+What problem forces a decision now?
+
+## Options
+A. …  (pros / cons)
+B. …  (pros / cons)
+
+## Decision
+We choose … because …
+
+## Consequences
+What becomes easier, what becomes harder, what we must now do.</pre></div>
+ <h3>Feature doc</h3>
+ <div class="code"><pre># Feature name
+owner: …   status: active   last_reviewed: YYYY-MM-DD
+
+## What it does
+Two or three sentences in business language.
+
+## Where things are
+Rules: BR-… · Decisions: ADR-… · API: openapi.yaml#/… · Stories: …
+
+## Code map
+src/… — what lives where
+
+## Careful
+The one or two things that will bite a newcomer.</pre></div>
+ <h3>Pull request</h3>
+ <div class="code"><pre>## What and why
+Link the story/bug. One paragraph.
+
+## Changes
+-
+
+## How it was verified
+-
+
+## Docs
+- [ ] openapi.yaml  - [ ] feature doc  - [ ] ADR  - [ ] N/A
+
+## Deploy notes
+Migrations, env vars, order of steps.</pre></div>
+ <h3>Postmortem</h3>
+ <div class="code"><pre># Postmortem: title (YYYY-MM-DD)
+Severity: …   Author: …
+
+## Impact        who was affected, how long, any data loss
+## Timeline      detected → mitigated → resolved
+## Root cause    the system weakness, not the person
+## Went well
+## Went badly
+## Actions       each with an owner and a due date</pre></div>
+</section>
+
+<section class="sheet ch" id="appB" data-n="B" data-t="Appendix B: further reading" data-rh="Appendix B">
+ <div class="ch-head"><span class="num">B</span><h2>Further reading</h2></div>
+ <div class="scroll"><table><thead><tr><th>Topic</th><th>Source</th></tr></thead><tbody>
+  <tr><td>Structuring documentation</td><td><a href="https://diataxis.fr/">Diátaxis</a></td></tr>
+  <tr><td>Learning technical writing</td><td><a href="https://developers.google.com/tech-writing">Google Technical Writing courses</a></td></tr>
+  <tr><td>Documentation community</td><td><a href="https://www.writethedocs.org/">Write the Docs</a></td></tr>
+  <tr><td>Architecture diagrams</td><td><a href="https://c4model.com/">C4 Model</a></td></tr>
+  <tr><td>ADR examples and tools</td><td><a href="https://adr.github.io/">adr.github.io</a></td></tr>
+  <tr><td>API contracts</td><td><a href="https://spec.openapis.org/">OpenAPI Specification</a></td></tr>
+  <tr><td>Commit messages</td><td><a href="https://www.conventionalcommits.org/">Conventional Commits</a></td></tr>
+  <tr><td>Changelogs</td><td><a href="https://keepachangelog.com/">Keep a Changelog</a></td></tr>
+  <tr><td>Diagrams as code</td><td><a href="https://mermaid.js.org/">Mermaid</a></td></tr>
+  <tr><td>Documentation sites</td><td><a href="https://www.mkdocs.org/">MkDocs</a> · <a href="https://docusaurus.io/">Docusaurus</a></td></tr>
+  <tr><td>Requirements standard</td><td>ISO/IEC/IEEE 29148</td></tr>
+ </tbody></table></div>
+</section>
+
+</main>
+
+<footer class="back" id="end" data-t="Afterword">
+ <div class="back-in">
+  <h2>About that night</h2>
+  <p>In the end, someone found the overtime rule in an old Finance email at four in the morning. The next day Rafi wrote it up as a three-line ADR. It took him ten minutes, which was a lot less than the night four people had just spent looking for it.</p>
+  <p class="creed">Document <em>before</em> you build what you intend. Document <em>while</em> you build what you decided and why. Document <em>after</em> you build how to run it, use it and change it.</p>
+  <p>When a team does this well, someone else can understand its software, run it and change it, including after the person who built it has moved on.</p>
+  <div class="colo">
+   <h3>Colours and type</h3>
+   <div class="sw">
+    <div><i style="background:#6d1a2c"></i>Burgundy, main colour<code>#6D1A2C</code></div>
+    <div><i style="background:#4a0f1d"></i>Oxblood, covers and parts<code>#4A0F1D</code></div>
+    <div><i style="background:#e8c97f"></i>Brass gold, accent<code>#E8C97F</code></div>
+    <div><i style="background:#1f5a5e"></i>Deep teal, notes and tasks<code>#1F5A5E</code></div>
+    <div><i style="background:#f7ecec"></i>Blush, scenes and tables<code>#F7ECEC</code></div>
+    <div><i style="background:#fffcfb"></i>Paper, page<code>#FFFCFB</code></div>
+    <div><i style="background:#241419"></i>Ink, text<code>#241419</code></div>
+   </div>
+   <p style="font-size:15px">Headings are set in Gloock, body text and italics in Alegreya, and code in JetBrains Mono.</p>
+  </div>
+  <div class="fin"><svg width="120" height="14" viewBox="0 0 120 14" fill="none" stroke="#e8c97f"><path d="M0 7h48M72 7h48"/><path d="M60 1l6 6-6 6-6-6z"/></svg>The End</div>
+ </div>
+</footer>
+
+<script>
+{
+const BN=document.documentElement.lang==='bn';
+const num=n=>BN?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
+const T=BN?{book:'সফটওয়্যার ডকুমেন্টেশন',end:'শেষ কথা',endp:'শেষ',copied:'Copied ✓',fail:'Copy হয়নি',copy:'Copy',sep:'। '}
+          :{book:'Software Documentation',end:'Afterword',endp:'End',copied:'Copied ✓',fail:'Copy failed',copy:'Copy',sep:'. '};
+const ring=document.getElementById('ring');
+if(ring){let s='';for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2-Math.PI/2,x=100+62*Math.cos(a),y=100+62*Math.sin(a);s+=`<use href="#leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"/>`}ring.innerHTML=s}
+const sheets=[...document.querySelectorAll('.sheet')];
+let items='';
+sheets.forEach((s,i)=>{
+ const f=document.createElement('div');f.className='folio';f.textContent='— '+num(i+1)+' —';s.appendChild(f);
+ const rh=document.createElement('div');rh.className='rh';
+ const a=document.createElement('span');a.textContent=T.book;const b=document.createElement('span');b.textContent=s.dataset.rh||'';
+ rh.append(a,b);s.prepend(rh);
+ if(s.id==='contents')return;
+ const t=document.createElement('span');t.textContent=s.dataset.t;
+ if(s.classList.contains('part')){items+=`<li class="tp"><a href="#${s.id}" style="display:block;border:0;min-height:0;padding:0;color:inherit;font:inherit">${t.innerHTML}</a></li>`;return}
+ items+=`<li><a href="#${s.id}"><span class="n">${s.dataset.n||''}</span><span>${t.innerHTML}</span><span class="p">${num(i+1)}</span></a></li>`;
+});
+items+=`<li><a href="#end"><span class="n">✦</span><span>${T.end}</span><span class="p">${T.endp}</span></a></li>`;
+document.getElementById('toc').innerHTML=items;
+const dod=BN?['Acceptance criteria-র সবকটা পূরণ হয়েছে','Unit আর integration টেস্ট পাস করছে','কোড রিভিউ শেষ','যে নিয়মগুলো ছুঁয়েছে, তাদের ID কোড আর টেস্টে আছে','OpenAPI spec হালনাগাদ (দরকার হলে)','ফিচার ডক হালনাগাদ','বড় সিদ্ধান্ত হলে তার ADR লেখা হয়েছে','Migration আর রোলব্যাকের পথ PR-এ লেখা আছে','নতুন environment variable .env.example-এ যোগ হয়েছে','CHANGELOG-এ লাইন যোগ হয়েছে']
+ :['Acceptance criteria met','Unit and integration tests pass','Code review complete','Affected business-rule IDs cited in code and tests','OpenAPI spec updated (if applicable)','Feature doc updated','ADR written for any significant decision','Migration and rollback path written in the PR','New env variables added to .env.example','CHANGELOG entry added'];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('dod2-'+(BN?'bn':'en'))||'[]')}catch(e){}
+const ul=document.getElementById('dodl');
+if(ul){
+ ul.innerHTML=dod.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${saved[i]?' checked':''}><span>${t}</span></label></li>`).join('');
+ const upd=()=>{const b=[...ul.querySelectorAll('input')].map(x=>x.checked),c=b.filter(Boolean).length;document.getElementById('dodc').textContent=num(c)+'/'+num(dod.length);document.getElementById('dodm').style.width=(c/dod.length*100)+'%';try{localStorage.setItem('dod2-'+(BN?'bn':'en'),JSON.stringify(b))}catch(e){}};
+ ul.addEventListener('change',upd);upd();
+}
+const flash=(btn,txt)=>{const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1400)};
+const copy=async(t,btn)=>{try{await navigator.clipboard.writeText(t);flash(btn,T.copied)}catch(e){flash(btn,T.fail)}};
+const dc=document.getElementById('dodcopy');if(dc)dc.addEventListener('click',e=>copy(dod.map(t=>'- [ ] '+t).join('\n'),e.currentTarget));
+document.querySelectorAll('.code').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='copy';b.textContent=T.copy;b.addEventListener('click',()=>copy(c.querySelector('pre').textContent,b));c.appendChild(b)});
+const now=document.getElementById('now'),prog=document.getElementById('prog');
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const s=e.target;now.textContent=(s.dataset.n?s.dataset.n+T.sep:'')+(s.dataset.t||'')}})},{rootMargin:'-30% 0px -60% 0px'});
+[...sheets,document.getElementById('end')].forEach(s=>io.observe(s));
+let tk=false;const onScroll=()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const h=document.documentElement,m=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+(m>0?h.scrollTop/m:0)+')';tk=false})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+}
+</script>
+</body>
+</html>

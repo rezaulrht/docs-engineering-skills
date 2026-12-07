@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>সফটওয়্যার ডকুমেন্টেশন: একটা ফিচারের শুরু থেকে শেষ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Noto+Serif+Bengali:wght@200..900&family=Alegreya:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: a well-bound engineering handbook — confident, editorial, calm to read.
+   IDEA: a cloth hardcover: burgundy book-cloth covers, brass foil, paper sheets inside.
+   PICTURE: cover emblem of seven document leaves circling the lifecycle; specimen documents set as inserted exhibits.
+   COLOUR and TYPE: burgundy cloth, brass foil, rose-white paper, deep teal for notes; Gloock display + Noto Serif Bengali, Alegreya body and italics.
+   LAYOUT: one sheet per chapter on a blush desk, running heads and folios, a measure near 66ch. */
+:root{color-scheme:light;--desk:#efe4e3;--paper:#fffcfb;--ink:#241419;--ink2:#5b434a;--wine:#6d1a2c;--wine-d:#4a0f1d;--foil:#e8c97f;--teal:#1f5a5e;--teal-t:#e8f1f1;--blush:#f7ecec;--line:#e7d7d9;
+--disp:'Gloock','Noto Serif Bengali',Georgia,serif;--bn:'Noto Serif Bengali','Alegreya',Georgia,serif;--body:'Alegreya','Noto Serif Bengali',Georgia,serif;--it:'Alegreya',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0;font-synthesis-weight:none}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--desk);color:var(--ink);font:17.5px/1.78 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
+::selection{background:var(--wine);color:#fff}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px;border-radius:2px}
+a{color:var(--wine);text-underline-offset:3px;text-decoration-thickness:1px}
+html{scrollbar-color:#b98a93 var(--desk)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.86em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<style>
+.cover{position:relative;min-height:100svh;display:grid;place-items:center;padding:clamp(18px,4vw,48px);color:var(--foil);
+background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 30% 20%,var(--wine) 0%,var(--wine-d) 68%)}
+.cover-in{position:relative;width:min(100%,880px);min-height:calc(100svh - 2*clamp(18px,4vw,48px));border:1px solid rgba(232,201,127,.55);outline:1px solid rgba(232,201,127,.3);outline-offset:6px;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(28px,6vw,72px) clamp(22px,6vw,72px);text-align:center}
+.cover-top{font:italic 400 clamp(15px,2vw,19px)/1.4 var(--disp);letter-spacing:.01em}
+.cover h1{margin:0;font:800 clamp(48px,11vw,112px)/1.02 var(--bn);color:var(--foil);text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.cover .en{display:block;margin-top:.5em;font:italic 400 clamp(22px,3.6vw,38px)/1.15 'Alegreya',serif;color:#f3e1bd}
+.cover-mid{display:grid;align-content:center;justify-items:center;gap:clamp(18px,3vw,30px);padding-block:24px}
+.emblem{width:clamp(150px,26vw,220px);height:auto}
+.cover-sub{max-width:34ch;font:400 clamp(16px,2vw,19px)/1.6 var(--bn);color:#f0dcc0}
+.cover-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font:400 14px/1.5 var(--bn);color:#e6cfa6;border-top:1px solid rgba(232,201,127,.35);padding-top:16px}
+.open-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border:1px solid var(--foil);color:var(--foil);text-decoration:none;font:500 16px var(--bn);transition:background .25s,color .25s}
+.open-btn:hover{background:var(--foil);color:var(--wine-d)}
+.open-btn svg{transition:transform .25s}.open-btn:hover svg{transform:translateY(3px)}
+
+
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;min-height:56px;padding:0 max(4vw,16px);background:rgba(255,252,251,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);font:400 14px/1.3 var(--bn)}
+.bar b{font:italic 600 17px 'Alegreya',serif;color:var(--wine);white-space:nowrap}
+.bar .now{flex:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;font-weight:600;white-space:nowrap}
+.prog{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:linear-gradient(90deg,var(--wine),var(--foil));transform-origin:left;transform:scaleX(0)}
+@media(max-width:520px){.bar b{display:none}}
+
+
+main{padding:clamp(12px,3vw,40px) 0 clamp(30px,5vw,60px)}
+.sheet{position:relative;width:min(100% - 2*clamp(0px,3vw,40px),880px);margin:0 auto clamp(18px,3vw,40px);background:var(--paper);padding:clamp(26px,6vw,84px) clamp(20px,7vw,92px) clamp(48px,6vw,72px);box-shadow:0 1px 2px rgba(74,15,29,.07),0 22px 48px -26px rgba(74,15,29,.32)}
+.rh{display:flex;justify-content:space-between;gap:16px;margin:-6px 0 clamp(26px,4vw,44px);padding-bottom:10px;border-bottom:1px solid var(--line);font:italic 400 14px/1.4 'Alegreya','Noto Serif Bengali',serif;color:var(--ink2)}
+.folio{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 14px var(--bn);color:var(--ink2)}
+.ch-head{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px clamp(16px,3vw,30px);margin-bottom:clamp(22px,3vw,34px)}
+.ch-head::after{content:"";grid-column:1/-1;height:2px;margin-top:16px;background:linear-gradient(90deg,var(--foil) 0 72px,var(--line) 72px)}
+.num{font:200 clamp(78px,13vw,140px)/.82 var(--bn);color:var(--wine)}
+h2{margin:0;font:700 clamp(30px,4.6vw,46px)/1.12 var(--disp);color:var(--ink);text-wrap:balance}
+h3{margin:2.2em 0 .5em;font:400 clamp(23px,2.9vw,28px)/1.25 var(--disp);color:var(--wine);text-wrap:balance}
+h4{margin:1.8em 0 .4em;font:700 18px/1.4 var(--bn);color:var(--ink)}
+p{margin:0 0 1em;max-width:68ch}
+.lead{font:400 clamp(19px,2.2vw,22px)/1.65 var(--body);color:var(--ink);max-width:62ch}
+.lead::first-letter{float:left;font:700 3.4em/.82 'Gloock',var(--bn);color:var(--wine);margin:.08em .1em 0 0}
+.when{display:inline-block;margin:0 0 1.2em;padding:4px 12px;background:var(--blush);border:1px solid var(--line);font:500 15px/1.5 var(--bn)}
+.when b{color:var(--wine)}
+ul.l,ol.l{margin:0 0 1.2em;padding-left:1.3em;max-width:66ch}ul.l li,ol.l li{margin:.25em 0}ul.l li::marker{color:var(--wine)}ol.l li::marker{color:var(--wine);font-weight:700}
+.note{margin:1.4em 0;padding:16px 20px;background:var(--teal-t);border:1px solid #c7dcdc;color:#173f42;font-size:16px;max-width:68ch}
+.note p:last-child{margin:0}
+.pull{margin:1.8em 0;padding:22px 0;border-block:1px solid var(--wine);font:italic 500 clamp(21px,2.6vw,26px)/1.45 'Alegreya',var(--bn);color:var(--wine);max-width:60ch;text-wrap:balance}
+.scroll{margin:1.2em 0 1.6em;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.55}
+th{background:var(--blush);text-align:left;font:600 14.5px/1.4 var(--bn);color:var(--wine-d);padding:10px 14px;border-bottom:1px solid #dcc4c8;white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.mono,th.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+.code{position:relative;margin:1.2em 0 1.6em}
+.code pre{margin:0;padding:18px 20px;background:var(--blush);border:1px solid var(--line);font:400 13.5px/1.7 var(--mono);color:var(--ink);tab-size:2}
+.copy{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);background:var(--paper);color:var(--wine);font:500 13px var(--bn);cursor:pointer}
+.copy:hover{background:var(--wine);color:#fff;border-color:var(--wine)}
+
+
+.ex{margin:1.6em 0 2em;background:#fff;border:1px solid #dcc4c8;box-shadow:0 10px 24px -18px rgba(74,15,29,.45)}
+.ex-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;background:var(--wine);color:#fbe9d0;font:500 13px/1.4 var(--mono)}
+.ex-h .k{margin-left:auto;font:italic 400 14px 'Alegreya',var(--bn);color:var(--foil)}
+.ex-b{padding:18px clamp(16px,3vw,26px) 8px}
+.ex-b h5{margin:0 0 .6em;font:700 21px/1.3 var(--disp);color:var(--ink)}
+.ex-b dt{margin-top:.8em;font:700 14px/1.4 var(--bn);color:var(--wine)}
+.ex-b dd{margin:.15em 0 0;font-size:16px}
+.ex-b dd ul{margin:.2em 0;padding-left:1.2em}
+.stamp{display:inline-block;padding:2px 10px;border:2px solid currentColor;font:700 12px/1.5 var(--mono);transform:rotate(-3deg)}
+.stamp.ok{color:#2f6b3a}.stamp.hi{color:#a1192f}
+.ex-b .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;font:400 14px var(--bn);color:var(--ink2)}
+
+
+/* revision components: mini flow diagrams, ERD relations, Diátaxis axes, grouped stages */
+.mini{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:stretch;margin:1.3em 0 1.7em}
+.mini.four{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1.15fr) 28px minmax(0,1fr)}
+.mini .box{padding:12px 14px;border:1px solid var(--line);background:#fff}
+.mini .box b{display:block;font:400 19px/1.25 var(--disp);color:var(--wine)}
+.mini .box span{display:block;margin-top:2px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.mini .ar{display:grid;place-items:center;color:var(--wine)}
+.mini .ar::before{content:"";width:16px;height:16px;background:currentColor;clip-path:polygon(0 42%,62% 42%,62% 18%,100% 50%,62% 82%,62% 58%,0 58%)}
+.mini .fork{display:grid;gap:8px}
+.mini .ok{border-color:#9cc3c4;background:var(--teal-t)}.mini .ok b{color:var(--teal)}
+.mini .no{border-color:#dcb3ba;background:var(--blush)}
+.mini .box.n b{font-size:15px;font-family:var(--mono);color:var(--teal)}
+@media(max-width:640px){.mini,.mini.four{grid-template-columns:1fr}.mini .ar{height:26px}.mini .ar::before{transform:rotate(90deg)}}
+.rel{display:flex;align-items:center;gap:4px;padding:0 4px;font:600 14px var(--mono);color:var(--wine)}
+.rel i{flex:1;height:1px;background:var(--wine)}
+@media(max-width:640px){.rel{flex-direction:column;height:56px;padding:4px 0}.rel i{flex:1;width:1px;height:auto}}
+.dx{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px 6px;margin:1.4em 0 .6em}
+.dx .top{grid-column:2;display:grid;grid-template-columns:1fr 1fr;text-align:center;font:italic 400 15.5px var(--it);color:var(--teal)}
+.dx .side{grid-row:2;display:grid;grid-template-rows:1fr 1fr}
+.dx .side span{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:italic 400 15.5px var(--it);color:var(--teal)}
+.dx .quad{grid-column:2;grid-row:2;margin:0}
+@media(max-width:560px){.dx{grid-template-columns:1fr}.dx .side,.dx .top{display:none}.dx .quad{grid-column:1}}
+tr.grp td{padding-top:16px;background:var(--paper);font:italic 500 15.5px var(--it);color:var(--teal);border-bottom:1px solid var(--line)}
+
+
+.toc{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:48px}
+.toc li{break-inside:avoid}
+.toc a{display:grid;grid-template-columns:2.2em 1fr auto;align-items:baseline;gap:8px;min-height:44px;padding:7px 0;color:var(--ink);text-decoration:none;border-bottom:1px dotted #d4b9be;font:400 16px/1.45 var(--bn)}
+.toc a:hover{color:var(--wine)}
+.toc .n{color:var(--wine);font-weight:700}
+.toc .p{font:italic 400 14px 'Alegreya',var(--bn);color:var(--ink2)}
+
+
+.life{list-style:none;margin:1.4em 0;padding:0;counter-reset:ph;position:relative}
+.life::before{content:"";position:absolute;left:21px;top:22px;bottom:70px;width:1px;background:var(--wine);opacity:.4}
+.life li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:0 0 18px}
+.life .dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--wine);font:600 17px var(--bn);color:var(--wine)}
+.life b{display:block;font:700 18px/1.4 var(--disp);color:var(--ink);padding-top:9px}
+.life span{font-size:15.5px;color:var(--ink2)}
+.life .live{display:inline-block;margin-left:6px;padding:0 8px;background:var(--teal-t);color:var(--teal);font:600 12.5px/1.8 var(--bn)}
+.life .loop{grid-template-columns:44px 1fr}.life .loop .dot{background:var(--wine);color:#fff;border-color:var(--wine)}
+.life .loop b{font-style:italic;color:var(--wine)}
+
+.scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:1px solid var(--line);margin:1.2em 0}.scope>div{padding:16px 20px}.scope>div+div{border-left:1px solid var(--line)}@media(max-width:520px){.scope>div+div{border-left:0;border-top:1px solid var(--line)}}.scope h4{margin:0 0 .4em;font-family:var(--disp)}.scope .in h4{color:var(--teal)}.scope .out h4{color:var(--wine)}.scope ul{margin:0;padding-left:1.2em}
+
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center;margin:1.4em 0 .6em}
+.node{padding:12px 10px;border:1px solid var(--wine);background:#fff;text-align:center;font:600 14.5px/1.35 var(--bn)}
+.node small{display:block;font:400 12.5px var(--mono);color:var(--ink2);margin-top:2px}
+.node.db{background:var(--wine);color:#fff}.node.db small{color:#f3d9dd}
+.arch-side{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.arch-side .node{grid-column:3;border-style:dashed}
+.arrow{position:relative}
+@media(max-width:640px){.arch,.arch-side{grid-template-columns:1fr}.arch-side .node{grid-column:1}}
+.cap{font:italic 400 14.5px var(--body);color:var(--ink2);margin-bottom:1.4em}
+.erd{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1fr);align-items:center;margin:1.2em 0}
+.ent{border:1px solid #cfb3b8;background:#fff}.ent h6{margin:0;padding:8px 12px;background:var(--blush);font:700 14px var(--mono);color:var(--wine-d)}
+.ent ul{list-style:none;margin:0;padding:8px 12px;font:400 13px/1.8 var(--mono)}.ent .pk{color:var(--wine);font-weight:600}.ent .fk{color:var(--teal)}
+@media(max-width:640px){.erd{grid-template-columns:1fr}}
+.api{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:1em 0}
+.verb{padding:2px 10px;background:var(--teal);color:#fff;font:600 13px/1.8 var(--mono)}
+.path{font:600 17px var(--mono);color:var(--ink)}
+
+.bad,.good{display:block;margin:.2em 0 .1em;font:600 14px var(--bn)}.bad{color:#a1192f}.good{color:#2f6b3a}
+.pri{display:inline-block;padding:0 8px;font:600 13px/1.8 var(--bn)}.pri.h{background:#f6dfe2;color:#8a1428}.pri.m{background:#f5ecd9;color:#7a5a17}.pri.lo{background:var(--teal-t);color:var(--teal)}
+
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border-top:1px solid var(--ink);margin:1.4em 0}
+.tools div{padding:16px 0 16px;border-bottom:1px solid var(--line)}
+.tools div:nth-child(odd){padding-right:24px}
+.tools b{display:block;font:700 21px/1.3 'Gloock',serif;color:var(--wine)}
+.tools span{font-size:15.5px;color:var(--ink2)}
+
+
+.flow{list-style:none;margin:1.4em 0;padding:0;display:grid;gap:0;max-width:520px}
+.flow li{position:relative;padding:12px 18px;border:1px solid var(--line);background:#fff}
+.flow li+li{margin-top:26px}
+.flow li+li::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:18px;background:var(--wine)}
+.flow li+li::after{content:"";position:absolute;left:calc(50% - 4px);top:-8px;border:4px solid transparent;border-top:5px solid var(--wine)}
+.flow b{display:block;font:700 16.5px/1.4 var(--disp)}.flow span{font-size:15px;color:var(--ink2)}
+.flow .end{background:var(--wine-d);border-color:var(--wine-d)}.flow .end b{color:var(--foil)}
+
+
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--wine);margin:1.4em 0}
+.quad div{padding:20px 22px}
+.quad div:nth-child(1),.quad div:nth-child(2){border-bottom:1px solid var(--wine)}
+.quad div:nth-child(odd){border-right:1px solid var(--wine)}
+.quad b{display:block;font:700 23px/1.25 'Gloock',serif;color:var(--wine)}
+.quad i{display:block;font:italic 400 15px 'Alegreya',serif;color:var(--ink2);margin-bottom:8px}
+.quad span{font-size:15.5px}
+.quad div:nth-child(2),.quad div:nth-child(3){background:var(--blush)}
+@media(max-width:560px){.quad{grid-template-columns:1fr}.quad div{border-right:0!important;border-bottom:1px solid var(--wine)}.quad div:last-child{border-bottom:0}}
+
+
+.dod{border:1px solid var(--wine);margin:1.4em 0;background:#fff}
+.dod-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dod-h b{font:700 19px 'Gloock',var(--bn);color:var(--ink);flex:1 1 240px}
+.dod-h .c{font:600 15px var(--mono);color:var(--wine)}
+.dod-h button{min-height:40px;padding:0 14px;border:1px solid var(--wine);background:var(--paper);color:var(--wine);font:500 14px var(--bn);cursor:pointer}
+.dod-h button:hover{background:var(--wine);color:#fff}
+.meter{height:3px;background:var(--blush)}.meter i{display:block;height:100%;width:0;background:var(--wine);transition:width .4s cubic-bezier(.16,1,.3,1)}
+.dod ul{list-style:none;margin:0;padding:6px 0}
+.dod label{display:flex;align-items:center;gap:14px;min-height:44px;padding:6px 18px;cursor:pointer;font-size:16px}
+.dod label:hover{background:#fcf5f5}
+.dod input{appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--wine);background:#fff;display:grid;place-items:center;cursor:pointer}
+.dod input:checked{background:var(--wine)}
+.dod input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.dod input:checked+span{color:var(--ink2);text-decoration:line-through;text-decoration-color:rgba(109,26,44,.5)}
+
+
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:1.4em 0;border:1px solid var(--line)}
+.lv{padding:20px 20px 14px}.lv+.lv{border-left:1px solid var(--line)}
+.lv:nth-child(2){background:var(--blush)}.lv:nth-child(3){background:var(--wine-d);color:#fbe9e2}
+.lv .t{font:600 13px var(--bn);color:var(--ink2)}.lv:nth-child(3) .t{color:var(--foil)}
+.lv h4{margin:.2em 0 .1em;font:700 20px/1.25 'Gloock',var(--bn);color:var(--wine)}.lv:nth-child(3) h4{color:#fff}
+.lv .w{font:italic 400 14.5px var(--body);color:var(--ink2);margin-bottom:.6em}.lv:nth-child(3) .w{color:#efcfd4}
+.lv ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.7}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.lv+.lv{border-left:0;border-top:1px solid var(--line)}}
+
+
+.back{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 70% 10%,var(--wine) 0%,var(--wine-d) 68%);color:#f3e1d0;padding:clamp(18px,4vw,48px)}
+.back-in{width:min(100%,880px);margin:0 auto;border:1px solid rgba(232,201,127,.55);outline:1px solid rgba(232,201,127,.3);outline-offset:6px;padding:clamp(32px,7vw,80px) clamp(22px,6vw,72px)}
+.back h2{color:var(--foil);font:700 clamp(28px,4vw,40px)/1.2 var(--bn);margin-bottom:.9em}
+.creed{margin:0 0 1.4em;font:italic 400 clamp(22px,3.2vw,32px)/1.4 'Alegreya',serif;color:#fff;text-wrap:pretty}
+.creed em{font-style:normal;color:var(--foil)}
+.back p{max-width:62ch;color:#f0dccf}
+.colo{margin-top:clamp(32px,5vw,56px);padding-top:24px;border-top:1px solid rgba(232,201,127,.35)}
+.colo h3{margin:0 0 .8em;color:var(--foil);font-size:21px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:0 0 1.4em}
+.sw div{font:400 13.5px/1.45 var(--bn);color:#f0dccf}
+.sw i{display:block;height:54px;margin-bottom:8px;border:1px solid rgba(232,201,127,.4)}
+.sw code{display:block;color:var(--foil);font-size:12.5px}
+.fin{margin-top:clamp(28px,4vw,48px);text-align:center;font:italic 400 18px 'Alegreya',var(--bn);color:var(--foil)}
+.fin svg{display:block;margin:0 auto 10px}
+
+/* ---- book 2 components ---- */
+.part{background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),radial-gradient(120% 90% at 30% 20%,var(--wine) 0%,var(--wine-d) 68%);color:#f3e1d0;min-height:min(78vh,700px);display:grid;align-content:center}
+.part .rh{border-color:rgba(232,201,127,.35);color:#e6cfa6}
+.part .folio{color:#e6cfa6}
+.part .pn{font:italic 400 21px var(--it);color:var(--foil);margin-bottom:6px}
+.part h2{color:var(--foil);font-size:clamp(38px,6vw,62px);margin-bottom:.4em}
+.part p{color:#f0dccf;font-size:18.5px;max-width:54ch}
+.part .mini .box{background:rgba(255,255,255,.06);border-color:rgba(232,201,127,.35)}
+.part .mini .box b{color:var(--foil)}.part .mini .box span{color:#ecd5c8}
+.part .mini .ar{color:var(--foil)}
+.mini.wide{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr)}
+@media(max-width:760px){.mini.wide{grid-template-columns:1fr}.mini.wide .ar{height:22px}.mini.wide .ar::before{transform:rotate(90deg)}}
+.scene{margin:1.2em 0 1.6em;padding:20px clamp(18px,3vw,28px);background:var(--blush);border:1px solid var(--line);font-size:17.5px}
+.scene p:last-child{margin-bottom:0}.scene .code{margin:.8em 0 1em}
+.sum{margin:2.6em 0 1em;padding:18px 22px 14px;border:1px solid var(--wine);background:#fff}
+.sum h4,.try h4{margin:0 0 .35em;font:400 21px/1.3 var(--disp);color:var(--wine)}
+.sum ul{margin:0;padding-left:1.2em}.sum li{margin:.2em 0}.sum li::marker{color:var(--wine)}
+.try{padding:16px 22px;background:var(--teal-t);border:1px solid #c7dcdc;color:#173f42}
+.try h4{color:var(--teal)}.try p{margin:0}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.2em 0 1.7em}
+.vs>div{padding:14px 18px 6px;border:1px solid var(--line);background:#fff}
+.vs h5{margin:0 0 .5em;font:600 14.5px var(--bn)}
+.vs .w h5{color:#a1192f}.vs .s h5{color:#2f6b3a}.vs .s{border-color:#9cc3c4}
+.vs.neutral h5{color:var(--wine)}
+.vs .code{margin:.4em 0 .8em}.vs ul.l{padding-left:1.1em}
+@media(max-width:680px){.vs{grid-template-columns:1fr}}
+.ref{display:inline-block;margin-left:4px;padding:0 6px;background:var(--blush);font:500 12px/1.7 var(--mono);color:var(--wine)}
+table.pm td.y,table.pm td.n,table.pm th:not(:first-child){text-align:center}
+td.y::before{content:"";display:inline-block;width:6px;height:12px;border:solid var(--teal);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+td.n::before{content:"";display:inline-block;width:12px;height:1.5px;background:#c4a9af;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toc li.tp{margin:18px 0 2px;font:italic 500 16px var(--it);color:var(--teal)}
+.toc li.tp:first-child{margin-top:0}
+.rh{display:flex}
+html[lang=bn] *{font-synthesis-style:none}
+@media(max-width:600px){table.pm th{white-space:normal;font-size:13px}table.pm td,table.pm th{padding:8px 6px}table.pm td:first-child{font-weight:500}}
+</style>
+</head>
+<body>
+<header class="cover" id="cover">
+ <div class="cover-in">
+  <div class="cover-top">An Engineering Field Guide</div>
+  <div class="cover-mid">
+   <h1>সফটওয়্যার ডকুমেন্টেশন<span class="en">একটা ফিচারের শুরু থেকে শেষ</span></h1>
+   <svg class="emblem" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#e8c97f" stroke-width="1.4">
+    <defs><g id="leaf"><path d="M-9 -12h13l5 5v19h-18z" fill="#5a1424"/><path d="M4 -12v5h5"/><path d="M-5 -3h10M-5 1h10M-5 5h7" stroke-width="1"/></g></defs>
+    <circle cx="100" cy="100" r="62" stroke-dasharray="2 5" opacity=".7"/>
+    <circle cx="100" cy="100" r="88" opacity=".35"/>
+    <g id="ring"></g>
+    <path d="M100 74 l0 52 M86 88 l14 -14 l14 14" stroke-width="1.6"/>
+   </svg>
+   <p class="cover-sub">ক্লায়েন্টের প্রথম মিটিং থেকে প্রোডাকশনের প্রথম গোলমাল পর্যন্ত একটা ছুটির আবেদনের ফিচারের সঙ্গে হাঁটা, আর দেখা কোন সমস্যায় কোন ডকুমেন্ট কাজে আসে</p>
+   <a class="open-btn" href="#contents">পড়া শুরু করুন <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M2 8l5 5 5-5"/></svg></a>
+  </div>
+  <div class="cover-foot"><span>প্রথম সংস্করণ · ডিসেম্বর ২০২৬</span><span>বাংলা · <a href="https://claude.ai/artifact/EFYATULBiSpw2ofqBQj9Jt" style="color:inherit" lang="en">English edition</a></span></div>
+ </div>
+</header>
+
+<nav class="bar" aria-label="বইয়ের ন্যাভিগেশন"><b>সফটওয়্যার ডকুমেন্টেশন</b><span class="now" id="now">সূচিপত্র</span><a href="#contents">সূচিপত্র</a><a href="https://claude.ai/artifact/EFYATULBiSpw2ofqBQj9Jt" lang="en">English</a><span class="prog" id="prog"></span></nav>
+
+<main id="book">
+
+<section class="sheet" id="contents" data-t="সূচিপত্র" data-rh="সূচিপত্র">
+ <h2 style="margin-bottom:.8em">সূচিপত্র</h2>
+ <ol class="toc" id="toc"></ol>
+</section>
+
+<!-- ================= PROLOGUE ================= -->
+<section class="sheet" id="prologue" data-t="শুরুর আগে: মাসের ২৮ তারিখ, রাত এগারোটা" data-rh="শুরুর আগে">
+ <h2 style="margin-bottom:.8em">মাসের ২৮ তারিখ, রাত এগারোটা</h2>
+ <div class="scene">
+  <p>বেতনের হিসাব চালাতেই ধরা পড়ল, ৪৭ জনের overtime ভুল আসছে। যে ডেভেলপার overtime-এর হিসাবটা লিখেছিল, সে তিন মাস আগেই চাকরি ছেড়ে চলে গেছে। কোডে এ নিয়ে আছে মোটে একটা লাইন:</p>
+  <div class="code"><pre>const hours = Math.round(raw * 2) / 2;</pre></div>
+  <p>আধা ঘণ্টা ধরে round কেন? নিচের দিকে না করে উপরের দিকেই বা কেন? HR বলছে, "নিয়ম তো বরাবর এমনই।" Finance বলছে, "গত মাসেই তো বদলাল।" কেউ নিশ্চিত করে কিছু বলতে পারছে না, অথচ কাল সকালেই বেতন যাবে।</p>
+ </div>
+ <p class="lead">তোমার টিমকে যেন এমন রাত কাটাতে না হয়, সেজন্যই এই বই।</p>
+ <p>সিস্টেম কী করে, তা কোড পড়লেই বোঝা যায়। কিন্তু কেন এভাবে করে, কার কথায় করা, কোন কোন উপায় ভেবে বাদ দেওয়া হয়েছিল, এসব থাকে কারও না কারও মাথায়। আর মানুষ ছুটিতে যায়, অন্য টিমে চলে যায়, ভুলেও যায়। ডকুমেন্টেশনের কাজ হলো সেই জানাটুকু এমন জায়গায় রেখে দেওয়া, যেখান থেকে টিমের যে কেউ খুঁজে নিতে পারে।</p>
+
+ <h3>বইটা কীভাবে পড়বে</h3>
+ <p>ডকুমেন্টেশনের বেশিরভাগ গাইড শুরু হয় লম্বা একটা তালিকা দিয়ে: BRD, PRD, SRS, ADR, আরও কত কী। পড়া শেষে মনে হয় সবই লিখতে হবে, অথচ কোনটা কখন লাগে, সেটাই পরিষ্কার হয় না। এই বই সেভাবে এগোয় না। এখানে আমরা একটা ফিচারের পেছন পেছন যাব, প্রথম আলাপ থেকে প্রোডাকশন পর্যন্ত। কোনো ডকুমেন্টের কথা উঠবে ঠিক তখনই, যখন একটা সত্যিকারের সমস্যা সেটা লেখার দরকার তৈরি করবে।</p>
+ <ul class="l">
+  <li>প্রথম ভাগে দুটো ছোট অধ্যায়: ডকুমেন্টেশন কেন লাগে, আর কতটুকু লিখলেই চলে।</li>
+  <li>দ্বিতীয় ভাগে মূল গল্প: ক্লায়েন্টের প্রথম কথা থেকে প্রোডাকশনের প্রথম ঝামেলা পর্যন্ত।</li>
+  <li>তৃতীয় ভাগ বছরের পর বছর ডকুমেন্টেশন কাজের রাখা নিয়ে: কোথায় রাখবে, কে লিখবে, কীভাবে সহজ করে লিখবে, কীভাবে পুরোনো হতে দেবে না, আর AI এসে কী বদলাল।</li>
+  <li>পরিশিষ্টে কিছু template, সোজা copy করে নিজের repository-তে বসিয়ে নেওয়া যায়।</li>
+ </ul>
+ <h3>আমাদের উদাহরণ</h3>
+ <p>ছোট একটা সফটওয়্যার কোম্পানি একটা HRMS বানাচ্ছে। ক্লায়েন্ট একটা গার্মেন্টস কারখানা, শ্রমিক-কর্মচারী মিলিয়ে প্রায় আটশো জন। তাদের ছুটির হিসাব এখনো চলে কাগজে আর Excel-এ। টিমে আছে চারজন:</p>
+ <div class="scroll"><table><thead><tr><th>নাম</th><th>ভূমিকা</th></tr></thead><tbody>
+  <tr><td>নাদিয়া</td><td>টেক লিড; আর্কিটেকচার আর বড় সিদ্ধান্তগুলো তার হাতে</td></tr>
+  <tr><td>তানিয়া</td><td>বিজনেস অ্যানালিস্ট; ক্লায়েন্টের সঙ্গে কথা বলে, চাহিদাগুলো গুছিয়ে রাখে</td></tr>
+  <tr><td>রাফি</td><td>নতুন ডেভেলপার, এ মাসেই যোগ দিয়েছে</td></tr>
+  <tr><td>ইমরান</td><td>QA ইঞ্জিনিয়ার; টেস্ট আর রিলিজের আগের যাচাই তার দায়িত্বে</td></tr>
+ </tbody></table></div>
+ <p class="cap">চরিত্র, কোম্পানি আর সংখ্যাগুলো বানানো। তবে নিয়ম আর উদাহরণগুলো বাস্তব প্রজেক্টের আদলেই সাজানো।</p>
+ <p>প্রতিটা অধ্যায়ের শেষে থাকবে এক নজরে মূল কথাগুলো, আর ছোট একটা কাজ, যা সেদিনই নিজের প্রজেক্টে করে দেখা যায়।</p>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="sheet part" id="part1" data-t="প্রথম ভাগ: কেন লিখব, কতটুকু লিখব" data-rh="প্রথম ভাগ" data-part="1">
+ <div class="pn">প্রথম ভাগ</div>
+ <h2>কেন লিখব, কতটুকু লিখব</h2>
+ <p>ডকুমেন্টেশন নিয়ে টিমগুলো সাধারণত দুই রকম ভুল করে: হয় কিছুই লেখে না, নয়তো সবকিছু লিখে ফেলতে চায়। এই দুই অধ্যায়ে আমরা মাঝের রাস্তাটা খুঁজব।</p>
+</section>
+
+<section class="sheet ch" id="ch1" data-n="১" data-t="ডকুমেন্টেশন আসলে কার জন্য" data-rh="অধ্যায় ১">
+ <div class="ch-head"><span class="num">১</span><h2>ডকুমেন্টেশন আসলে কার জন্য</h2></div>
+ <p class="lead">কেউ একদিন একটা প্রশ্ন করবে; উত্তরটা যখন তোমার জানা, তখনই লিখে রাখা, এটাই ডকুমেন্টেশন।</p>
+ <p>প্রশ্নটা সাধারণত আসে তিন রকম পাঠকের কাছ থেকে, আর তিনজনের দরকার তিন রকম:</p>
+ <div class="scroll"><table><thead><tr><th>পাঠক</th><th>তার প্রশ্ন</th><th>কী কাজে আসে</th></tr></thead><tbody>
+  <tr><td>ছয় মাস পরের তুমি</td><td>"এটা এভাবে কেন করেছিলাম?"</td><td>সিদ্ধান্তের কারণ (ADR), কোডের পাশে "কেন"-এর comment</td></tr>
+  <tr><td>নতুন সহকর্মী</td><td>"সিস্টেমটা চলে কীভাবে, শুরু করব কোথা থেকে?"</td><td>README, architecture overview, glossary</td></tr>
+  <tr><td>মেশিন</td><td>"চুক্তিটা কী? কোন নিয়ম কিছুতেই ভাঙা যাবে না?"</td><td>OpenAPI spec, CI check, AI agent-এর instruction file</td></tr>
+ </tbody></table></div>
+
+ <h3>কোড যা বলতে পারে না</h3>
+ <p>ভালো কোডের নাম, গঠন আর টেস্ট দেখেই অনেকটা বোঝা যায়, তাই সেগুলো আবার গদ্যে লিখে লাভ নেই। ডকুমেন্টেশনে রাখার মতো জিনিস হলো সেগুলো, যা কোড ঘেঁটে কোনোদিন বের করা যাবে না:</p>
+ <ul class="l">
+  <li>ফিচারটা ব্যবসার কোন সমস্যা মেটায়;</li>
+  <li>আর কোন কোন উপায় ভাবা হয়েছিল, সেগুলো কেন টেকেনি;</li>
+  <li>প্রতিটা ব্যবসায়িক নিয়ম কোথা থেকে এল, কে অনুমোদন দিল;</li>
+  <li>কিছু ভাঙলে কী দেখতে হবে, কাকে ফোন করতে হবে।</li>
+ </ul>
+ <p>শুরুর সেই রাতে কোড কিন্তু ঠিকই বলছিল কী হচ্ছে: আধা ঘণ্টায় round। হারিয়ে গিয়েছিল কেবল কারণটা। তিন লাইনের একটা নোট থাকলেই রাতটা বেঁচে যেত: "Overtime আধা ঘণ্টার হিসাবে উপরের দিকে round হয়। HR policy ২০২৪-০৩, অনুমোদন: Finance Head।"</p>
+
+ <h3>ভুল ডকুমেন্ট না থাকার চেয়েও খারাপ</h3>
+ <p>ডকুমেন্ট না থাকলে মানুষ অন্তত কাউকে জিজ্ঞেস করে। ভুল ডকুমেন্ট থাকলে সেটা দেখেই কাজে নেমে পড়ে। পুরোনো হয়ে যাওয়া ডকুমেন্টেশন (একে docs rot বলে) তাই এমন এক বাগ, যা কারও চোখে পড়ে না। এই বইয়ের পরামর্শও তাই বেশি বেশি লেখা নয়; পরামর্শ একটা অভ্যাস গড়ে তোলা: যা-ই লেখো, কাজ বদলালে সেটাও যেন সঙ্গে সঙ্গে বদলায়। কীভাবে, তা পনেরো নম্বর অধ্যায়ে আছে।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>লেখো নির্দিষ্ট পাঠকের নির্দিষ্ট প্রশ্ন মাথায় রেখে।</li><li>কোড যা নিজেই বলে, তা বাদ দাও। লেখো কারণ, কে সিদ্ধান্ত নিয়েছিল আর কী বাদ পড়েছে; আর শুরুতেই ঠিক করে নাও ডকুমেন্টটা হালনাগাদ থাকবে কীভাবে।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার প্রজেক্টে এমন একটা নিয়ম খোঁজো, যার কারণ জানে শুধু একজন মানুষ। তার কাছ থেকে শুনে তিন লাইনে লিখে ফেলো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch2" data-n="২" data-t="কতটুকু লিখলেই যথেষ্ট" data-rh="অধ্যায় ২">
+ <div class="ch-head"><span class="num">২</span><h2>কতটুকু লিখলেই যথেষ্ট</h2></div>
+ <p class="lead">যত ডকুমেন্ট লিখবে, ততগুলোকে ঠিকঠাক রাখার দায়ও নিতে হবে। তাই ততটুকুই লেখো, যতটুকু সামলাতে পারবে।</p>
+ <p>বড় কোম্পানির ডকুমেন্টেশনের তালিকা দেখে ছোট টিমগুলো প্রায়ই দুটোর একটা করে বসে: হয় দমে গিয়ে কিছুই লেখে না, নয়তো ত্রিশটা template চালু করে তিন মাসের মাথায় সব ফেলে রাখে। কয়েকটা সহজ প্রশ্ন করলেই ঠিক করা যায় কোনটা লিখতে হবে।</p>
+
+ <h3>লিখে রাখো, যদি</h3>
+ <ul class="l">
+  <li>একই প্রশ্ন দুবার এসে থাকে। তৃতীয়বার মুখে না বলে একটা link ধরিয়ে দাও;</li>
+  <li>সিদ্ধান্তটা পরে উল্টাতে গেলে অনেক খরচ, যেমন ডেটাবেজ বাছাই, authentication-এর পদ্ধতি বা API-র গঠন;</li>
+  <li>ভুল হলে টাকা বা ডেটা যাবে, কিংবা কারও ক্ষতি হবে: বেতনের নিয়ম, permission, migration, backup;</li>
+  <li>কাজটা কালেভদ্রে হয় কিন্তু জরুরি, যেমন প্রোডাকশন restore বা certificate নবায়ন; বছরে একবার হয় বলে কারও মনে থাকে না।</li>
+ </ul>
+ <h3>বাদ দাও, যদি</h3>
+ <ul class="l">
+  <li>কোড আর টেস্ট দেখেই পরিষ্কার বোঝা যায় (সাধারণ একটা CRUD স্ক্রিনের জন্য আলাদা design doc লাগে না);</li>
+  <li>তথ্যটা আগে থেকেই অন্য কোথাও আছে; তখন সেখানে link দাও, copy কোরো না;</li>
+  <li>কেউ পড়বেও না, হালনাগাদও করবে না, যেমন তিনজনের টিমে আলাদা Stakeholder Register।</li>
+ </ul>
+
+ <h3>তিন ধাপে বেড়ে ওঠা</h3>
+ <p>সফটওয়্যারের মতো ডকুমেন্টেশনও ধাপে ধাপে বড় হয়। শুরুতে প্রথম ধাপটুকুই যথেষ্ট। পরের ধাপ যে সমস্যার সমাধান দেয়, সেই সমস্যায় সত্যিই পড়লে তবেই সামনে এগোও।</p>
+ <div class="levels">
+  <div class="lv"><div class="t">ধাপ ১, প্রথম দিন থেকেই</div><h4>যা না হলেই নয়</h4><div class="w">যেকোনো আকারের টিম</div><ul><li>README আর লোকাল সেটআপ</li><li>User story আর acceptance criteria</li><li>এক পাতার architecture overview</li><li>Database schema আর ERD</li><li>OpenAPI spec</li><li>PR template</li><li>Deployment guide</li><li>CHANGELOG</li></ul></div>
+  <div class="lv"><div class="t">ধাপ ২, টিম বড় হলে</div><h4>সিদ্ধান্ত আর নিয়ম</h4><div class="w">৫ জনের বেশি ডেভেলপার বা কয়েকটা module</div><ul><li>ADR</li><li>Glossary আর business rule</li><li>Permission matrix</li><li>ফিচার ডকুমেন্টেশন</li><li>Runbook</li><li>Postmortem</li><li>Technical debt register</li></ul></div>
+  <div class="lv"><div class="t">ধাপ ৩, অনেকগুলো টিম</div><h4>জ্ঞানের ভান্ডার</h4><div class="w">অনেক সার্ভিস, অনেক ক্লায়েন্ট</div><ul><li>সবার জন্য এক জায়গায় ডকুমেন্টেশন সাইট</li><li>CI-তে স্বয়ংক্রিয় যাচাই</li><li>Version করা API contract</li><li>Service catalog</li><li>Threat model</li><li>Disaster recovery plan</li><li>মালিকানা আর রিভিউয়ের নিয়ম</li></ul></div>
+ </div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>প্রতিটা ডকুমেন্ট রক্ষণাবেক্ষণে খরচ আছে। লেখো তখনই, যখন একই প্রশ্ন বারবার আসে, সিদ্ধান্ত উল্টানো কঠিন, ভুলের দাম চড়া, কিংবা কাজটা কালেভদ্রে হয়।</li><li>শুরু করো ধাপ ১ দিয়ে; দরকার পড়লে তবেই পরের ধাপে যাও।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>ধাপ ১-এর তালিকার সঙ্গে নিজের প্রজেক্ট মিলিয়ে দেখো। যা নেই, তার কোনটার অভাবে গত মাসে সবচেয়ে বেশি সময় নষ্ট হয়েছে? শুরুটা সেখান থেকেই করো।</p></div>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="sheet part" id="part2" data-t="দ্বিতীয় ভাগ: একটা ফিচারের শুরু থেকে শেষ" data-rh="দ্বিতীয় ভাগ" data-part="2">
+ <div class="pn">দ্বিতীয় ভাগ</div>
+ <h2>একটা ফিচারের শুরু থেকে শেষ</h2>
+ <p>ক্লায়েন্ট বললেন, "ছুটির আবেদন আর অনুমোদনটা অনলাইনে করতে চাই।" এই ভাগে আমরা ওই এক বাক্যের পিছু পিছু প্রোডাকশন পর্যন্ত যাব, আর দেখব পথে টিম কোন কোন ডকুমেন্ট লেখে।</p>
+ <div class="mini wide" role="img" aria-label="একটা ফিচারের ধাপগুলো">
+  <div class="box"><b>শোনা</b><span>BRD, PRD, scope</span></div><div class="ar"></div>
+  <div class="box"><b>বোঝা</b><span>Glossary, rule, story</span></div><div class="ar"></div>
+  <div class="box"><b>নকশা</b><span>Architecture, API, ADR</span></div><div class="ar"></div>
+  <div class="box"><b>বানানো ও যাচাই</b><span>PR, টেস্ট, বাগ</span></div><div class="ar"></div>
+  <div class="box"><b>চালানো</b><span>রিলিজ, runbook, postmortem</span></div>
+ </div>
+</section>
+
+<section class="sheet ch" id="ch3" data-n="৩" data-t="প্রথম মিটিং: সমস্যাটা আগে কাগজে আনো" data-rh="অধ্যায় ৩">
+ <div class="ch-head"><span class="num">৩</span><h2>প্রথম মিটিং: সমস্যাটা আগে কাগজে আনো</h2></div>
+ <div class="scene"><p>ক্লায়েন্টের HR manager বললেন, "মাসে প্রায় তিনশো ছুটির দরখাস্ত আসে কাগজে। ম্যানেজাররা সই করতে ভুলে যান, Excel-এর হিসাব কিছুতেই মেলে না, মাস শেষে বেতনের কাজ আটকে থাকে।" তানিয়া টুকে নিচ্ছিল। মিটিং শেষে তার খাতায় তিন পাতা নোট, অথচ একটাও requirement দাঁড়ায়নি।</p></div>
+ <p>কোড নিয়ে ভাবার সময় এখনো আসেনি। আগে তিনটা প্রশ্নের উত্তর তিনটা আলাদা ডকুমেন্টে লিখে ফেলতে হবে:</p>
+ <div class="mini" role="img" aria-label="BRD থেকে PRD, তারপর Scope"><div class="box"><b>BRD: কেন?</b><span>ব্যবসার সমস্যা, লক্ষ্য, আর সফলতা মাপার উপায়</span></div><div class="ar"></div><div class="box"><b>PRD: কী?</b><span>সমস্যা মেটাতে প্রোডাক্টে কী কী থাকবে</span></div><div class="ar"></div><div class="box"><b>Scope: কতদূর?</b><span>এই রিলিজে কী থাকছে, কী থাকছে না</span></div></div>
+
+ <h3>Business Requirements (BRD)</h3>
+ <p>BRD লেখা হয় ব্যবসার ভাষায়, কোনো টেকনোলজির নাম না এনে। সবচেয়ে যত্ন দিয়ে লেখো লক্ষ্যগুলো, আর এমনভাবে লেখো যেন মাপা যায়। পরে ফিচারটা সফল হলো কি না, তার বিচার হবে এগুলো দিয়েই।</p>
+ <article class="ex"><div class="ex-h"><span>BRD-001</span><span class="k">ছুটি ব্যবস্থাপনা</span></div><div class="ex-b">
+  <h5>কাগজের ছুটির দরখাস্তের দিন শেষ</h5>
+  <dl><dt>সমস্যা</dt><dd>মাসে প্রায় ৩০০ ছুটির দরখাস্ত আসে কাগজে। অনুমোদন পেতে গড়ে ৪ দিন লাগে; ছুটির হিসাব মেলানো হয় হাতে, Excel-এ।</dd>
+  <dt>লক্ষ্য</dt><dd><ul><li>অনুমোদনের গড় সময় ৪ দিন থেকে কমিয়ে ১ দিনে আনা।</li><li>বেতনের আগে হাতে ছুটি মেলানোর ঝামেলা পুরোপুরি বন্ধ করা।</li><li>প্রত্যেকে যেন নিজের ছুটির হিসাব নিজেই দেখতে পান।</li></ul></dd>
+  <dt>যারা জড়িত</dt><dd>HR, Finance, লাইন ম্যানেজার, কর্মীরা</dd>
+  <dt>সফলতা মাপা হবে</dt><dd>চালুর তিন মাস পরে অনুমোদনের গড় সময় আর কাগজের দরখাস্তের সংখ্যা দেখে।</dd></dl>
+ </div></article>
+
+ <h3>Product Requirements (PRD) আর scope</h3>
+ <p>PRD-তে থাকে প্রোডাক্টে কী কী থাকবে: কোন ফিচার, কারা ব্যবহার করবেন, কোনটা আগে। আর scope ডকুমেন্টের সবচেয়ে কাজের অংশ হলো এই রিলিজে যা থাকছে না তার তালিকা। তিন মাস পর ক্লায়েন্ট যখন জানতে চাইবেন বায়োমেট্রিক মেশিন থেকে হাজিরা আসবে কি না, তখন এই তালিকাটা দেখালেই কথা শেষ।</p>
+ <div class="scope"><div class="in"><h4>এই রিলিজে থাকছে</h4><ul><li>অনলাইনে ছুটির আবেদন</li><li>ম্যানেজারের অনুমোদন</li><li>নিজের ছুটির হিসাব দেখা</li><li>ইমেইলে নোটিফিকেশন</li><li>HR-এর মাসিক রিপোর্ট</li></ul></div><div class="out"><h4>এই রিলিজে থাকছে না</h4><ul><li>মোবাইল অ্যাপ</li><li>বায়োমেট্রিক হাজিরা</li><li>একাধিক কোম্পানি</li><li>বেতন থেকে আপনা-আপনি কাটা</li></ul></div></div>
+ <p>মিটিংয়ের সিদ্ধান্তগুলোও টুকে রাখো, প্রতিটা এক লাইনে: কে, কবে, কী ঠিক হলো। পুরো কার্যবিবরণী লাগে না, একটা decision log-ই যথেষ্ট।</p>
+ <div class="code"><pre>2026-11-12  Half-day leave থাকবে v1-এ — HR manager-এর অনুরোধ, তানিয়া
+2026-11-12  Payroll integration v2-তে যাবে — client রাজি, তানিয়া
+2026-11-19  Approver হবেন reporting manager — HR policy অনুযায়ী</pre></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>কোড ধরার আগে লিখে ফেলো ফিচারটা কেন দরকার, এতে কী থাকবে, আর এই রিলিজে কতদূর যাবে।</li><li>লক্ষ্যগুলো লেখো মাপা যায় এমনভাবে; ফিচারের বিচার হবে ওগুলো দিয়েই।</li><li>বাদ পড়া জিনিসের তালিকা আর এক লাইনের decision log হাতের কাছে রাখো।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>এখন যে ফিচারে কাজ চলছে, তার জন্য "এই রিলিজে থাকছে না" তালিকায় অন্তত তিনটা জিনিস লেখো, তারপর ক্লায়েন্ট বা প্রোডাক্ট ওনারকে দেখিয়ে নাও।</p></div>
+</section>
+
+<section class="sheet ch" id="ch4" data-n="৪" data-t="একই শব্দ, একই মানে: glossary আর business rule" data-rh="অধ্যায় ৪">
+ <div class="ch-head"><span class="num">৪</span><h2>একই শব্দ, একই মানে</h2></div>
+ <div class="scene"><p>দ্বিতীয় মিটিংয়ে HR manager বললেন, "বছরে চৌদ্দ দিন ছুটি।" রাফি ধরে নিল চৌদ্দটা ক্যালেন্ডার দিন। HR আসলে বোঝাচ্ছিলেন চৌদ্দটা কর্মদিবস, মানে শুক্রবার আর সরকারি ছুটি বাদ দিয়ে। কোড পর্যন্ত গড়ালে এটা এমন এক বাগ হতো, যা ধরতে কালঘাম ছুটে যেত।</p></div>
+ <p class="lead">ERP বা HRMS প্রজেক্টে সবচেয়ে বাজে বাগগুলো আসে এমন সব ব্যবসায়িক শব্দ থেকে, যার মানে দুজন দুইভাবে বুঝেছে।</p>
+
+ <h3>Glossary</h3>
+ <p>Glossary হলো প্রজেক্টের নিজস্ব অভিধান। এখানে ব্যবসার প্রতিটা গুরুত্বপূর্ণ শব্দের একটাই মানে লেখা থাকে। কোডের ভেরিয়েবলের নামও এখান থেকে নিলে HR, ডেভেলপার আর QA একই জিনিসকে একই নামে ডাকে।</p>
+ <div class="scroll"><table><thead><tr><th>শব্দ</th><th>এই প্রজেক্টে এর মানে</th><th>কোডে নাম</th></tr></thead><tbody>
+  <tr><td>কর্মদিবস</td><td>শুক্রবার আর ক্লায়েন্টের ঘোষিত ছুটির দিন বাদে বাকি সব দিন</td><td class="mono">workingDay</td></tr>
+  <tr><td>ছুটির ধরন</td><td>Annual, Sick, Casual; প্রত্যেকটার আলাদা বার্ষিক কোটা</td><td class="mono">LeaveType</td></tr>
+  <tr><td>বাকি ছুটি</td><td>বছরের কোটা থেকে নেওয়া আর আটকে রাখা দিন বাদ দিয়ে যা থাকে</td><td class="mono">availableDays</td></tr>
+  <tr><td>আটকে রাখা দিন</td><td>যেসব আবেদন এখনো অনুমোদনের অপেক্ষায়, তাদের জন্য সরিয়ে রাখা দিন</td><td class="mono">reservedDays</td></tr>
+  <tr><td>অনুমোদনকারী</td><td>কর্মীর রিপোর্টিং ম্যানেজার, যিনি আবেদন মঞ্জুর করেন</td><td class="mono">approverId</td></tr>
+  <tr><td>পরের বছরে নেওয়া</td><td>বছর শেষে না-নেওয়া Annual leave পরের বছরে টেনে নেওয়া (সর্বোচ্চ ৫ দিন)</td><td class="mono">carryForwardDays</td></tr>
+ </tbody></table></div>
+
+ <h3>নম্বর দেওয়া business rule</h3>
+ <p>প্রতিটা ব্যবসায়িক নিয়মকে একটা স্থায়ী ID দাও। তাহলে ইউজার স্টোরি, টেস্ট, কোডের comment আর বাগ রিপোর্ট সবাই একই নিয়মের কথা বলবে। আর কোনো নিয়ম বদলালে খুঁজে বের করা যাবে কোথায় কোথায় সেটার ওপর ভরসা করা হয়েছে।</p>
+ <div class="scroll"><table><thead><tr><th>ID</th><th>নিয়ম</th><th>উৎস</th></tr></thead><tbody>
+  <tr><td class="mono">BR-LV-01</td><td>যথেষ্ট ছুটি বাকি না থাকলে আবেদন জমা দেওয়া যাবে না।</td><td>HR policy §3</td></tr>
+  <tr><td class="mono">BR-LV-02</td><td>একই দিনের জন্য দুটো আবেদন মিলে যেতে পারবে না।</td><td>HR policy §3</td></tr>
+  <tr><td class="mono">BR-LV-03</td><td>কেউ নিজের আবেদন নিজে মঞ্জুর করতে পারবেন না।</td><td>অডিটের নিয়ম</td></tr>
+  <tr><td class="mono">BR-LV-04</td><td>আবেদন জমা পড়লেই দিনগুলো আটকে যায়; বাতিল বা নামঞ্জুর হলে ফেরত আসে।</td><td>ADR-003</td></tr>
+  <tr><td class="mono">BR-LV-05</td><td>অনুমোদনকারী নিষ্ক্রিয় থাকলে আবেদন যায় তাঁর নিজের ম্যানেজারের কাছে।</td><td>মিটিং ২০২৬-১১-১৯</td></tr>
+ </tbody></table></div>
+ <div class="note"><p>নিয়মগুলো রাখো এক জায়গাতেই (একে single source of truth বলে)। PRD, ফিচার ডক বা টেস্টে নিয়মটা আবার লিখো না, শুধু ID দিয়ে উল্লেখ করো। একই নিয়ম পাঁচ জায়গায় copy থাকলে একটা বদলালেই বাকি চারটা ভুল হয়ে বসে থাকে।</p></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>ব্যবসার প্রতিটা গুরুত্বপূর্ণ শব্দের একটাই লিখিত মানে রাখো, আর কোডেও সেই নামই ব্যবহার করো।</li><li>প্রতিটা নিয়মকে দাও স্থায়ী ID আর উৎস; সব নিয়ম রাখো এক ফাইলে, বাকি সব জায়গায় শুধু ID দিয়ে উল্লেখ করো।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার প্রজেক্টে এমন পাঁচটা শব্দ বের করো, যেগুলো ব্যবসার লোক আর ডেভেলপাররা আলাদা অর্থে বলে। ব্যস, তোমার glossary-র প্রথম পাঁচ লাইন তৈরি।</p></div>
+</section>
+
+<section class="sheet ch" id="ch5" data-n="৫" data-t="চাহিদা থেকে ইউজার স্টোরি" data-rh="অধ্যায় ৫">
+ <div class="ch-head"><span class="num">৫</span><h2>চাহিদা থেকে ইউজার স্টোরি</h2></div>
+ <p class="lead">একটা requirement ঠিকঠাক লেখা হলো কি না, যাচাইয়ের সহজ উপায়: ইমরান কি এটা পড়ে একটা টেস্ট লিখতে পারবে?</p>
+ <h3>ইউজার স্টোরি আর acceptance criteria</h3>
+ <p>ইউজার স্টোরি বলে কে, কী চান, আর কেন। তবে কাজের আসল খুঁটিনাটি থাকে acceptance criteria-তে। এগুলো দেখে ডেভেলপার বোঝে কাজ কখন শেষ, আর QA বোঝে কী কী যাচাই করতে হবে। <em>Given / When / Then</em> ছাঁচে লিখলে প্রতিটা criteria সোজা একটা টেস্টে বদলে নেওয়া যায়।</p>
+ <article class="ex"><div class="ex-h"><span>HRMS-124</span><span class="k">User story</span></div><div class="ex-b">
+  <h5>একজন কর্মী হিসেবে আমি অনলাইনে ছুটির আবেদন করতে চাই, যাতে HR-এর দরজায় ঘুরতে না হয়।</h5>
+  <dl><dt>AC-1 · আবেদন সফল</dt><dd><strong>Given</strong> আমার Annual ছুটি বাকি ৫ দিন, <strong>when</strong> আমি ৩ দিনের আবেদন করি, <strong>then</strong> একটা Pending আবেদন তৈরি হয় আর ৩ দিন আটকে যায়। <span class="ref">BR-LV-04</span></dd>
+  <dt>AC-2 · ছুটি যথেষ্ট নেই</dt><dd><strong>Given</strong> বাকি আছে ২ দিন, <strong>when</strong> আমি ৩ দিন চাই, <strong>then</strong> আবেদন জমা হয় না, আর লেখা ওঠে "Annual leave-এ ২ দিন বাকি আছে"। <span class="ref">BR-LV-01</span></dd>
+  <dt>AC-3 · তারিখ মিলে গেছে</dt><dd><strong>Given</strong> ১০ ডিসেম্বরের একটা আবেদন আগে থেকেই আছে, <strong>when</strong> আমি ৯ থেকে ১১ ডিসেম্বর চাই, <strong>then</strong> আবেদন জমা হয় না। <span class="ref">BR-LV-02</span></dd>
+  <dt>AC-4 · নোটিফিকেশন</dt><dd><strong>When</strong> আবেদন জমা পড়ে, <strong>then</strong> অনুমোদনকারী এক মিনিটের মধ্যে ইমেইল পান।</dd></dl>
+ </div></article>
+
+ <h3>Non-functional requirement লেখো সংখ্যায়</h3>
+ <p>"দ্রুত", "নিরাপদ", "সবসময় চালু" লিখে রাখলে টেস্ট করা যায় না। প্রতিটার পাশে একটা সংখ্যা বসাও, তাহলেই যাচাই করা যাবে।</p>
+ <div class="vs">
+  <div class="w"><h5>✕ ধোঁয়াশা</h5><ul class="l"><li>সিস্টেম দ্রুত হতে হবে।</li><li>পাসওয়ার্ড নিরাপদ রাখতে হবে।</li><li>সিস্টেম সবসময় চালু থাকবে।</li></ul></div>
+  <div class="s"><h5>✓ যাচাই করা যায়</h5><ul class="l"><li>একসঙ্গে ২০০ জন থাকলেও ছুটির API-র ৯৫% অনুরোধের উত্তর আসবে ৫০০ ms-এর মধ্যে।</li><li>পাসওয়ার্ড Argon2id দিয়ে hash হবে, কখনো log-এ যাবে না।</li><li>সকাল ৮টা থেকে রাত ৮টা, মাসে ৯৯.৫% সময় চালু।</li></ul></div>
+ </div>
+
+ <h3>একটা বড় SRS, নাকি ছোট ছোট টুকরো?</h3>
+ <p>বিশ্ববিদ্যালয়ে যে পূর্ণাঙ্গ SRS শেখানো হয়, fixed-price চুক্তি আর কড়া নিয়ন্ত্রণের শিল্পে এখনো সেটা লেখা হয়। এর আন্তর্জাতিক মান এখন ISO/IEC/IEEE 29148, যা পুরোনো IEEE 830-এর জায়গা নিয়েছে। Agile টিমগুলো অবশ্য সাধারণত requirement রাখে কয়েক জায়গায় ভাগ করে: নিয়মগুলো rules ডকুমেন্টে, স্টোরি আর criteria ইস্যু ট্র্যাকারে, non-functional requirement আলাদা পাতায়। ID দিয়ে টুকরোগুলো জোড়া থাকলে এতে কোনো অসুবিধা নেই।</p>
+ <div class="scroll"><table><thead><tr><th>নিয়ম</th><th>স্টোরি ও criteria</th><th>টেস্ট</th></tr></thead><tbody>
+  <tr><td class="mono">BR-LV-01</td><td>HRMS-124 · AC-2</td><td class="mono">TC-002</td></tr>
+  <tr><td class="mono">BR-LV-02</td><td>HRMS-124 · AC-3</td><td class="mono">TC-003</td></tr>
+  <tr><td class="mono">BR-LV-03</td><td>HRMS-125 · AC-2</td><td class="mono">TC-004</td></tr>
+ </tbody></table></div>
+ <p class="cap">এই ছোট্ট টেবিলটাই traceability matrix। কোনো নিয়ম বদলালে এখান থেকেই জানা যায় কোন স্টোরি আর কোন টেস্ট আবার দেখতে হবে।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>আসল requirement থাকে acceptance criteria-তে; Given/When/Then ছাঁচ প্রতিটাকে টেস্ট বানিয়ে দেয়।</li><li>প্রতিটা non-functional requirement-এ একটা সংখ্যা থাকতেই হবে।</li><li>Requirement কয়েক জায়গায় ছড়িয়ে থাকতে পারে, যদি ID দিয়ে জোড়া থাকে।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার backlog থেকে একটা স্টোরি তোলো। এর acceptance criteria দেখে কি এখনই একটা টেস্ট লেখা যায়? না গেলে Given/When/Then ছাঁচে আবার লেখো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch6" data-n="৬" data-t="নকশা: আর্কিটেকচার, ডেটা, permission আর API" data-rh="অধ্যায় ৬">
+ <div class="ch-head"><span class="num">৬</span><h2>নকশা: আর্কিটেকচার, ডেটা, permission আর API</h2></div>
+ <p class="lead">ডিজাইন ডকুমেন্ট এমন হওয়া চাই, যেন নতুন কেউ এক বসাতেই বুঝে যায় কোন অংশ কোথায়, আর কে কার সঙ্গে কথা বলে।</p>
+ <h3>এক পাতায় আর্কিটেকচার</h3>
+ <p>নাদিয়ার নিয়ম: architecture overview এক পাতার বেশি হবে না, আর শুরুতেই থাকবে একটা ছবি। আরও খুঁটিনাটি লাগলে C4 model-এর চারটা স্তর কাজে আসে: Context (সিস্টেম আর তার চারপাশের মানুষ ও সার্ভিস), Container (frontend, backend, ডেটাবেজ), Component (backend-এর ভেতরের module), আর Code। বেশিরভাগ টিমের প্রথম দুটোতেই কাজ চলে যায়।</p>
+ <div class="arch" role="img" aria-label="ব্রাউজার থেকে Next.js, Express.js API আর Prisma হয়ে PostgreSQL; API-র পাশে Redis">
+  <div class="node">কর্মী ও HR<small>Browser</small></div>
+  <div class="node">Frontend<small>Next.js</small></div>
+  <div class="node">Backend API<small>Express.js</small></div>
+  <div class="node">ORM<small>Prisma</small></div>
+  <div class="node db">ডেটাবেজ<small>PostgreSQL</small></div>
+ </div>
+ <div class="arch-side"><div class="node">Cache আর নোটিফিকেশনের queue<small>Redis</small></div></div>
+ <p class="cap">ছবি: HRMS-এর container view। Redis কোথায় বসেছে মনে রেখো, এগারো নম্বর অধ্যায়ে এর কথা আবার আসবে।</p>
+
+ <h3>ডেটার নকশা</h3>
+ <div class="erd">
+  <div class="ent"><h6>Employee</h6><ul><li class="pk">id  UUID  PK</li><li>name</li><li class="fk">manager_id  FK</li></ul></div>
+  <div class="rel" role="img" aria-label="একের সঙ্গে অনেক"><span>1</span><i></i><span>∗</span></div>
+  <div class="ent"><h6>LeaveRequest</h6><ul><li class="pk">id  UUID  PK</li><li class="fk">employee_id  FK</li><li class="fk">leave_type_id  FK</li><li>start_date · end_date</li><li>days · status</li></ul></div>
+  <div class="rel" role="img" aria-label="অনেকের সঙ্গে এক"><span>∗</span><i></i><span>1</span></div>
+  <div class="ent"><h6>LeaveType</h6><ul><li class="pk">id  UUID  PK</li><li>name</li><li>yearly_quota</li></ul></div>
+ </div>
+ <p>কলামের নাম আর টাইপ তো Prisma schema-তেই আছে। সেগুলো টেবিল বানিয়ে আবার লিখলে লাভ নেই; schema বদলালেই সেই টেবিল পুরোনো হয়ে যাবে। বরং লেখো সেই কথাগুলো, যা schema নিজে বলতে পারে না: <code>days</code> গোনে কর্মদিবস, ক্যালেন্ডারের দিন নয় (glossary দেখো); আর <code>status</code> কেবল <code>PENDING → APPROVED | REJECTED | CANCELLED</code> পথেই এগোয়, কখনো পেছনে ফেরে না।</p>
+
+ <h3>Permission matrix</h3>
+ <p>HRMS-এ কে কী দেখতে বা করতে পারবেন, সেটা নিরাপত্তার প্রশ্ন, আবার ক্লায়েন্টের সঙ্গে চুক্তিরও অংশ। সবটা এক টেবিলে রাখলে রিভিউ করা সহজ হয়, আর টেস্টও সরাসরি এখান থেকেই লেখা যায়।</p>
+ <div class="scroll"><table class="pm"><thead><tr><th>কাজ</th><th>কর্মী</th><th>ম্যানেজার</th><th>HR Admin</th></tr></thead><tbody>
+  <tr><td>নিজের আবেদন জমা দেওয়া</td><td class="y"><span class="sr">হ্যাঁ</span></td><td class="y"><span class="sr">হ্যাঁ</span></td><td class="y"><span class="sr">হ্যাঁ</span></td></tr>
+  <tr><td>টিমের আবেদন মঞ্জুর করা</td><td class="n"><span class="sr">না</span></td><td class="y"><span class="sr">হ্যাঁ</span></td><td class="y"><span class="sr">হ্যাঁ</span></td></tr>
+  <tr><td>নিজের আবেদন মঞ্জুর করা</td><td class="n"><span class="sr">না</span></td><td class="n"><span class="sr">না</span></td><td class="n"><span class="sr">না</span></td></tr>
+  <tr><td>অন্যের ছুটির হিসাব বদলানো</td><td class="n"><span class="sr">না</span></td><td class="n"><span class="sr">না</span></td><td class="y"><span class="sr">হ্যাঁ</span></td></tr>
+  <tr><td>সবার রিপোর্ট দেখা</td><td class="n"><span class="sr">না</span></td><td class="n"><span class="sr">না</span></td><td class="y"><span class="sr">হ্যাঁ</span></td></tr>
+ </tbody></table></div>
+
+ <h3>আগে API-র চুক্তি, পরে কোড</h3>
+ <p>আলাদা Word ফাইলে রাখা API ডকুমেন্টেশন সাধারণত দুই সপ্তাহের মধ্যেই পুরোনো হয়ে যায়। <strong>OpenAPI spec</strong> এই ঝামেলা থেকে বাঁচায়: একটা YAML ফাইলই একসঙ্গে ডকুমেন্টেশন, frontend-এর সঙ্গে চুক্তি, আর স্বয়ংক্রিয় টেস্টের ভিত্তি। Swagger UI এটাকে ক্লিক করে চালিয়ে দেখার মতো পাতায় সাজিয়ে দেয়।</p>
+ <div class="code"><pre>paths:
+  /api/v1/leaves:
+    post:
+      summary: Create a leave request
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLeave' }
+      responses:
+        '201': { description: Created, status PENDING }
+        '400': { description: Validation failed (BR-LV-01) }
+        '403': { description: Not allowed for this role }
+        '409': { description: Overlaps an existing request (BR-LV-02) }</pre></div>
+ <p>খেয়াল করো, error-এর উত্তরগুলোতে নিয়মের ID বসানো আছে। ফলে frontend ডেভেলপার দেখতে পায় কোন নিয়মের কারণে কোন error আসে, আর ব্যবহারকারীকে দেখানোর বার্তা লেখার সময় glossary মিলিয়ে নেয়।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>Architecture overview এক পাতায়, শুরুতে ছবি।</li><li>Schema যা তালিকা করে রাখে তা নয়, লেখো তার মানে।</li><li>কে কী করতে পারবে, তার জন্য permission matrix; API-র ডকুমেন্টেশন হিসেবে OpenAPI spec।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার সিস্টেমের তিনটা role নিয়ে পাঁচ সারির একটা permission matrix বানাও। কোনো ঘর নিয়ে টিমে দ্বিমত দেখা দিলে সেটা নিয়ে একটা ADR লিখে ফেলো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch7" data-n="৭" data-t="সিদ্ধান্তগুলো লিখে রাখো: ADR" data-rh="অধ্যায় ৭">
+ <div class="ch-head"><span class="num">৭</span><h2>সিদ্ধান্তগুলো লিখে রাখো: ADR</h2></div>
+ <div class="scene"><p>ডিজাইন রিভিউতে রাফি প্রশ্ন তুলল: "দুজন ম্যানেজার যদি একই মুহূর্তে একই কর্মীর দুটো আবেদন মঞ্জুর করেন, ছুটির হিসাব কি মাইনাসে চলে যাবে?" আধা ঘণ্টা আলোচনা চলল, তিনটা উপায় উঠে এল, একটা বেছে নেওয়া হলো। নাদিয়া বলল, "এক্ষুনি লিখে ফেলো। ছয় মাস পরে কেউ জিজ্ঞেস করবে কেন, তখন আমাদের কারও মনে থাকবে না।"</p></div>
+ <p><strong>Architecture Decision Record (ADR)</strong> হলো এক পাতার একটা নোট: সমস্যা কী ছিল, কী কী উপায় ছিল, কোনটা বেছে নেওয়া হলো, আর তার দাম কী। এর মধ্যে উপায়গুলোর অংশটাই সবচেয়ে বেশিবার কাজে লাগে। পরে কেউ যখন জানতে চায় অন্য পথে কেন যাওয়া হয়নি, উত্তরটা সেখানেই লেখা থাকে।</p>
+ <article class="ex"><div class="ex-h"><span>ADR-003</span><span class="k">২০২৬-১১-২০ · নাদিয়া, রাফি</span></div><div class="ex-b">
+  <p class="meta"><span class="stamp ok">ACCEPTED</span></p>
+  <h5>আবেদন জমার মুহূর্তেই ছুটির দিন আটকে রাখা</h5>
+  <dl><dt>প্রেক্ষাপট</dt><dd>একই কর্মীর কয়েকটা আবেদন একসঙ্গে মঞ্জুর হয়ে গেলে মোট ছুটি তাঁর বরাদ্দ ছাড়িয়ে যেতে পারে।</dd>
+  <dt>যেসব উপায় ভাবা হয়েছিল</dt><dd><ul><li><strong>ক.</strong> শুধু মঞ্জুরের সময় হিসাব মিলিয়ে দেখা। সহজ, তবে দুটো মঞ্জুর একসঙ্গে হলে ফাঁক গলে যায়।</li><li><strong>খ.</strong> জমার সময়েই দিনগুলো আটকে রাখা। দেখানো হিসাব সবসময় ঠিক থাকে।</li><li><strong>গ.</strong> মঞ্জুরের সময় ডেটাবেজের সারি lock করা। হিসাব ঠিক থাকে, তবে জমা দেওয়ার সময় কর্মী ভুল হিসাব দেখেন।</li></ul></dd>
+  <dt>সিদ্ধান্ত</dt><dd>উপায় খ। বাকি ছুটি = কোটা − নেওয়া − আটকে রাখা।</dd>
+  <dt>এর ফলে</dt><dd>বাতিল বা নামঞ্জুর হলে আটকে রাখা দিন ফেরত দেওয়ার কোড লাগবে; <code>reserved_days</code> কলামের migration লাগবে; নিয়ম BR-LV-04 যুক্ত হলো।</dd></dl>
+ </div></article>
+ <h3>সময়ের সঙ্গে ADR-এর বদল</h3>
+ <p>ADR কেউ মুছে ফেলে না। সিদ্ধান্ত বদলালে টিম নতুন একটা ADR লেখে, আর পুরোনোটার গায়ে লিখে দেয় "Superseded by ADR-00X"। এভাবে repository-তে থেকে যায় পুরো ভাবনার ইতিহাস, কোন পথে কীভাবে আজকের জায়গায় আসা।</p>
+ <div class="mini" role="img" aria-label="Proposed থেকে Accepted, তারপর Superseded"><div class="box"><b>Proposed</b><span>PR-এ আলোচনার জন্য খোলা</span></div><div class="ar"></div><div class="box ok"><b>Accepted</b><span>Merge হয়ে গেছে; এখন এটাই নিয়ম</span></div><div class="ar"></div><div class="box no"><b>Superseded</b><span>নতুন ADR জায়গা নিয়েছে, তার link দেওয়া থাকে</span></div></div>
+ <p>যে সিদ্ধান্ত পরে উল্টাতে গেলে অনেক খরচ, তার জন্যই ADR লেখো: ডেটাবেজ, authentication, এক অ্যাপ নাকি আলাদা আলাদা সার্ভিস, caching, multi-tenancy, ডিপ্লয়ের পদ্ধতি। টিমে সত্যিকারের দ্বিমত হলেও একটা লিখে রাখো।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>উল্টাতে খরচ বেশি এমন প্রতিটা সিদ্ধান্তের জন্য এক পাতার ADR; তাতে থাকবে বাদ পড়া উপায় আর সিদ্ধান্তের দাম।</li><li>ADR কখনো মুছবে না; নতুন ADR এসে পুরোনোটার জায়গা নেয়।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার প্রজেক্টের পুরোনো একটা বড় সিদ্ধান্ত বেছে নাও, যেমন ডেটাবেজ বা framework বাছাই। পরিশিষ্ট ক-এর template ধরে, যতটা মনে পড়ে, সেটা ADR-001 হিসেবে লিখে ফেলো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch8" data-n="৮" data-t="কোড লিখতে লিখতেই লেখা: ফিচার ডক, comment, PR" data-rh="অধ্যায় ৮">
+ <div class="ch-head"><span class="num">৮</span><h2>কোড লিখতে লিখতেই লেখা</h2></div>
+ <p class="lead">কাজের ফাঁকে ফাঁকে লিখলে ডকুমেন্টেশনে খরচ সবচেয়ে কম। কাজ শেষে লিখতে বসলে অর্ধেক ভুলে যাবে, আর বাকি অর্ধেক লেখার ইচ্ছাই থাকবে না।</p>
+ <h3>প্রতিটা module-এর এক পাতা</h3>
+ <p>প্রতিটা বড় module-এর জন্য repository-তে থাকে একটা Markdown ফাইল, এখানে <code>docs/features/leave.md</code>। module নিয়ে পড়া শুরু করতে নতুন কেউ এখানেই আসে। নিয়ম বা API এখানে আবার লেখা হয় না। module কী করে তা অল্প কথায় বলা থাকে, আর বাকি সবকিছুর link।</p>
+ <article class="ex"><div class="ex-h"><span>docs/features/leave.md</span><span class="k">owner: নাদিয়া</span></div><div class="ex-b">
+  <h5>ছুটি ব্যবস্থাপনা</h5>
+  <dl><dt>কী করে</dt><dd>কর্মী ছুটির আবেদন করেন, রিপোর্টিং ম্যানেজার মঞ্জুর বা নামঞ্জুর করেন, আর ছুটির হিসাব আপনা-আপনি মিলে যায়।</dd>
+  <dt>কোথায় কী</dt><dd>নিয়ম: <code>BR-LV-01…05</code> · সিদ্ধান্ত: <code>ADR-003</code> · API: <code>openapi.yaml#/leaves</code> · স্টোরি: HRMS-124, 125</dd>
+  <dt>কোডের মানচিত্র</dt><dd><code>src/leave/service.ts</code>-এ নিয়ম আর ছুটির হিসাব, <code>controller.ts</code>-এ HTTP-র অংশ, আর <code>jobs/notify.ts</code>-এ ইমেইলের queue।</dd>
+  <dt>সাবধান</dt><dd>ছুটির হিসাব কখনো সরাসরি বদলাবে না; সবসময় <code>LeaveService.reserve()</code> আর <code>release()</code> দিয়ে করবে।</dd></dl>
+ </div></article>
+ <p>কাজের ধারার ছবিটাও ফিচার ডকে রেখে দাও। লিখে বোঝানোর চেয়ে আঁকা ছবি বেশিরভাগ মানুষ অনেক তাড়াতাড়ি ধরতে পারে।</p>
+ <div class="mini four" role="img" aria-label="জমা, যাচাই, মঞ্জুর বা নামঞ্জুর, তারপর জানানো"><div class="box"><b>জমা</b><span>কর্মী আবেদন পাঠান; দিনগুলো আটকে যায়</span></div><div class="ar"></div><div class="box"><b>যাচাই</b><span>রিপোর্টিং ম্যানেজার দেখেন</span></div><div class="ar"></div><div class="fork"><div class="box ok"><b>মঞ্জুর</b><span>আটকে রাখা দিন পাকাপাকি কাটা হয়</span></div><div class="box no"><b>নামঞ্জুর</b><span>আটকে রাখা দিন ফেরত আসে</span></div></div><div class="ar"></div><div class="box"><b>জানানো</b><span>কর্মী ইমেইল পান</span></div></div>
+
+ <h3>কোডের comment-এ কী লিখবে</h3>
+ <div class="vs">
+  <div class="w"><h5>✕ কোডেরই পুনরাবৃত্তি</h5><div class="code"><pre>// subtract reserved from balance
+available = quota - used - reserved;</pre></div></div>
+  <div class="s"><h5>✓ কারণটা বলে দেয়</h5><div class="code"><pre>// Reserved days count as spent so two
+// pending requests can't overbook.
+// See ADR-003, BR-LV-04.
+available = quota - used - reserved;</pre></div></div>
+ </div>
+ <p>Comment দাও যেখানে কোড কোনো ব্যবসায়িক নিয়ম মানাচ্ছে (নিয়মের ID সহ), যেখানে সমাধানটা দেখতে অদ্ভুত, নিরাপত্তা-সংক্রান্ত কোডের আশপাশে, সাময়িক জোড়াতালিতে (কবে সরানো যাবে তা সহ), আর public function কীভাবে ডাকতে হয় সেখানে।</p>
+
+ <h3>Pull request-এর বিবরণ</h3>
+ <p>PR-এর বিবরণ পড়বে দুজন: আজকের রিভিউয়ার, আর এক বছর পরে <code>git blame</code> ধরে আসা কেউ। দুজনেই জানতে চাইবে কী বদলেছে, কেন, আর কীভাবে যাচাই করা হয়েছে। ডকুমেন্টেশনের পরিবর্তন কোডের সঙ্গে একই PR-এ দাও। আলাদা "docs update" টিকিট সাধারণত কোনোদিনই শেষ হয় না।</p>
+ <div class="code"><pre>## কী ও কেন
+Leave request submit flow (HRMS-124). Reserves days on submit per ADR-003.
+
+## পরিবর্তন
+- POST /api/v1/leaves with BR-LV-01, BR-LV-02 validation
+- Migration: add reserved_days to leave_balance
+
+## যাচাই
+- Unit: LeaveService.reserve / release
+- Integration: TC-001…TC-003
+- Manual: submitted 3-day leave as test employee, saw PENDING + email
+
+## Docs
+- [x] openapi.yaml   - [x] docs/features/leave.md   - [ ] N/A
+
+## Deploy notes
+Run migration before deploying the API.</pre></div>
+ <p>Commit message যদি <strong>Conventional Commits</strong> ছাঁচে লেখো (<code>feat(leave): …</code>, <code>fix(payroll): …</code>), পরে changelog-এর বেশিরভাগটা আপনা থেকেই তৈরি করে নেওয়া যায়।</p>
+ <div class="note"><p>Jira বা Linear দেখায় কোন কাজ এখনো বাকি। ডকুমেন্টেশন বলে সিস্টেমটা এখন কীভাবে চলছে। টিকিট বন্ধ হয়ে গেলে তা থেকে টিম যা শিখেছিল, সেটা আর সহজে খুঁজে পাওয়া যায় না। তাই রেখে দেওয়ার মতো যা কিছু, repository-তে তুলে রাখো।</p></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>প্রতিটা বড় module-এর এক পাতার ফিচার ডক, যা বাকি সবকিছুর link দেয়।</li><li>Comment-এ লেখো কারণ, সঙ্গে নিয়ম আর ADR-এর ID।</li><li>ডকুমেন্টেশন বদলাও কোডের সঙ্গে একই PR-এ।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার repository-তে <code>.github/pull_request_template.md</code> না থাকলে পরিশিষ্ট ক থেকে copy করে বসিয়ে দাও। দশ মিনিটের কাজ, অথচ এরপরের প্রতিটা PR আরও গোছানো হবে।</p></div>
+</section>
+
+<section class="sheet ch" id="ch9" data-n="৯" data-t="টেস্ট, আর একটা বাগ যা নতুন সিদ্ধান্ত আনল" data-rh="অধ্যায় ৯">
+ <div class="ch-head"><span class="num">৯</span><h2>টেস্ট, আর একটা বাগ যা নতুন সিদ্ধান্ত আনল</h2></div>
+ <p class="lead">Acceptance criteria যত্ন করে লেখা ছিল বলে ইমরানকে টেস্ট কেস লিখতে আলাদা খাটুনি প্রায় করতেই হয়নি।</p>
+ <div class="scroll"><table><thead><tr><th>টেস্ট</th><th>অবস্থা</th><th>কাজ</th><th>যা হওয়ার কথা</th><th>সূত্র</th></tr></thead><tbody>
+  <tr><td class="mono">TC-001</td><td>বাকি ৫ দিন</td><td>৩ দিনের আবেদন</td><td>Pending; ৩ দিন আটকে যায়</td><td>AC-1</td></tr>
+  <tr><td class="mono">TC-002</td><td>বাকি ২ দিন</td><td>৩ দিনের আবেদন</td><td>জমা হয় না; বার্তা দেখায়</td><td>AC-2</td></tr>
+  <tr><td class="mono">TC-003</td><td>১০ ডিসেম্বরের আবেদন আছে</td><td>৯ থেকে ১১ ডিসেম্বর</td><td>409 Conflict</td><td>AC-3</td></tr>
+  <tr><td class="mono">TC-004</td><td>ম্যানেজার নিজেই আবেদনকারী</td><td>নিজের আবেদন মঞ্জুর</td><td>403 Forbidden</td><td>BR-LV-03</td></tr>
+ </tbody></table></div>
+
+ <h3>একটা বাগ, তিনটা ডকুমেন্ট</h3>
+ <div class="scene"><p>Staging-এ ইমরান খেয়াল করল, মঞ্জুরের বোতামে খুব তাড়াতাড়ি দুবার চাপলে ছুটি কাটা যায় দুবার। দেখতে ছোট্ট ভুল, কিন্তু বেতনের হিসাব এই ছুটির হিসাব ধরে চললে কারও বেতন থেকে টাকা কাটা পড়ত।</p></div>
+ <article class="ex"><div class="ex-h"><span>BUG-042</span><span class="k">Staging · ইমরান</span></div><div class="ex-b">
+  <p class="meta"><span class="stamp hi">HIGH SEVERITY</span></p>
+  <h5>তাড়াতাড়ি দুবার মঞ্জুর করলে ছুটি দুবার কাটে</h5>
+  <dl><dt>যেভাবে আবার ঘটানো যায়</dt><dd>ম্যানেজার হিসেবে লগইন করো, একটা Pending আবেদন খোলো, তারপর ৩০০ ms-এর মধ্যে Approve-এ দুবার চাপো।</dd>
+  <dt>যা হওয়ার কথা</dt><dd>৩ দিন একবারই কাটবে।</dd><dt>যা হলো</dt><dd>৬ দিন কাটা গেছে; অথচ আবেদনের status একবারই APPROVED হয়েছে।</dd>
+  <dt>আসল কারণ</dt><dd>Approve endpoint idempotent নয়: status যাচাইয়ের আগেই দুটো অনুরোধই ছুটি কেটে ফেলে।</dd></dl>
+ </div></article>
+ <p>কোডের লাইনটা ঠিক করতে সময় লেগেছিল সামান্য। কিন্তু এই একটা বাগের সূত্র ধরে আরও তিনটা ডকুমেন্ট লিখতে হলো:</p>
+ <ol class="flow">
+  <li><b>BUG-042</b><span>সমস্যা আর তার আসল কারণ</span></li>
+  <li><b>ADR-004: মঞ্জুরের সব কাজ idempotent</b><span>Status বদলাবে কেবল PENDING থেকে, আর প্রতিটা অনুরোধে থাকবে একটা idempotency key</span></li>
+  <li><b>TC-007: দুবার মঞ্জুরের টেস্ট</b><span>বাগটা কখনো ফিরে এলে ধরা পড়বে</span></li>
+  <li class="end"><b>CHANGELOG · Fixed</b></li>
+ </ol>
+ <p>প্রতিটা ডকুমেন্টে আগেরটার ID আছে। ফলে এক বছর পরেও কেউ changelog-এর লাইন ধরে পিছিয়ে গিয়ে সিদ্ধান্তটা আর মূল বাগটা খুঁজে পাবে।</p>
+ <p>রিলিজের আগে ক্লায়েন্ট নিজে ফিচারটা চালিয়ে দেখেন; একে বলে <strong>UAT (User Acceptance Testing)</strong>। UAT sign-off এক পাতার ডকুমেন্ট: ক্লায়েন্ট কোন কোন পরিস্থিতি চালিয়ে দেখেছেন, কী পেয়েছেন, আর কে সই করেছেন।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>প্রতিটা টেস্ট কেস কোনো acceptance criteria বা নিয়মের ID-র সঙ্গে বাঁধা থাকে।</li><li>বাগ রিপোর্টে লাগে ধাপ, যা হওয়ার কথা আর যা হলো, সঙ্গে আসল কারণ।</li><li>গুরুতর বাগ প্রায়ই শেষ হয় একটা নতুন ADR আর একটা নতুন regression test-এ।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>গত মাসে ঠিক করা একটা বাগ নাও। ওটার জন্য কি কোনো regression test যোগ হয়েছিল? না হলে এখনই একটা লেখো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch10" data-n="১০" data-t="রিলিজ: ডিপ্লয়, রোলব্যাক আর দুই রকম পাঠক" data-rh="অধ্যায় ১০">
+ <div class="ch-head"><span class="num">১০</span><h2>রিলিজ: ডিপ্লয়, রোলব্যাক আর দুই রকম পাঠক</h2></div>
+ <p class="lead">Deployment guide কেমন হলো, পরখের উপায় একটাই: নাদিয়া ছুটিতে থাকলে রাফি কি এটা পড়ে নিরাপদে ডিপ্লয় করতে পারবে?</p>
+ <h3>Deployment guide আর environment</h3>
+ <p>Guide-এ থাকবে কোনটার পর কোনটা চালাতে হবে, প্রতিটা ধাপ ঠিকঠাক হলো কি না কীভাবে বুঝবে, আর না হলে কোথায় থামতে হবে। "ডেটাবেজ migrate করো" না লিখে আসল command দাও, যাতে copy-paste করা যায়।</p>
+ <div class="code"><pre># 1. Backup নাও এবং নিশ্চিত হও যে সফল হয়েছে
+# 2. Migration (deploy-এর আগে — ADR-003 দেখো)
+npx prisma migrate deploy
+# 3. Build ও চালু
+npm ci && npm run build && npm run start
+# 4. যাচাই: 200 আসা উচিত
+curl -fsS https://hr.example.com/health</pre></div>
+ <p>প্রতিটা environment variable-এর নাম, কাজ আর একটা উদাহরণ মান <code>.env.example</code> ফাইলে লিখে রাখো। আসল গোপন তথ্য এই ফাইলে কখনো যাবে না; পাসওয়ার্ড আর key রাখো secret manager-এ।</p>
+ <div class="code"><pre>DATABASE_URL=postgresql://user:pass@localhost:5432/hrms   # required
+REDIS_URL=redis://localhost:6379                          # required: cache + queue
+JWT_SECRET=change-me                                      # required, 32+ chars
+SMTP_HOST=                                                # optional: blank = log emails</pre></div>
+
+ <h3>ডেটাবেজের পরিবর্তন ফিরিয়ে আনা</h3>
+ <p>কোডের রোলব্যাক সহজ: আগের Docker image চালিয়ে দিলেই হলো। কিন্তু migration যদি আগেই কোনো কলাম মুছে ফেলে থাকে, পুরোনো কোড আর চলবে না। তাই ডেটাবেজ বদলাও তিন ধাপে, যাতে যেকোনো ধাপ থেকে নিরাপদে পিছিয়ে আসা যায়:</p>
+ <div class="mini" role="img" aria-label="Expand, তারপর Migrate, তারপর Contract"><div class="box"><b>Expand</b><span>নতুন কলাম যোগ করো। পুরোনো কোড তখনো চলে।</span></div><div class="ar"></div><div class="box"><b>Migrate</b><span>নতুন কোড ডিপ্লয় করো, আর পুরোনো ডেটা নতুন কলামে তুলে আনো।</span></div><div class="ar"></div><div class="box"><b>Contract</b><span>রোলব্যাকের আর দরকার নেই নিশ্চিত হলে, পরের রিলিজে পুরোনো কলামটা সরাও।</span></div></div>
+ <p>রোলব্যাক প্ল্যানে লেখো কোন অবস্থায় রোলব্যাক করবে, সিদ্ধান্ত কে নেবে, কোন command চালাতে হবে, আর ডেটার কী হবে।</p>
+
+ <h3>Release notes আর changelog</h3>
+ <p>Release notes আর changelog-এ একই পরিবর্তনের খবর থাকে বলে দুটো গুলিয়ে যায়। কিন্তু দুটোর পাঠক আলাদা। নিচে একই রিলিজ দুইভাবে লেখা:</p>
+ <div class="vs neutral">
+  <div><h5>Release notes, HR আর কর্মীদের জন্য</h5><p><strong>ডিসেম্বরের হালনাগাদ</strong></p><ul class="l"><li>এখন থেকে অনলাইনেই ছুটির আবেদন করা যাবে, আর ম্যানেজার ইমেইলে খবর পাবেন।</li><li>ড্যাশবোর্ডেই দেখা যাবে আপনার আর কত দিন ছুটি বাকি।</li><li>ঠিক করা হয়েছে: তাড়াতাড়ি দুবার মঞ্জুর করলে আগে ছুটি দুবার কাটা যেত।</li></ul></div>
+  <div><h5>CHANGELOG, ডেভেলপারদের জন্য</h5><div class="code"><pre>## [1.4.0] - 2026-12-07
+### Added
+- POST /api/v1/leaves (HRMS-124)
+- reserved_days on leave_balance
+### Fixed
+- Double deduction on repeated
+  approve (BUG-042, ADR-004)
+### Security
+- Bump jsonwebtoken to 9.0.2</pre></div></div>
+ </div>
+ <p>অনেক টিম <a href="https://keepachangelog.com/">Keep a Changelog</a>-এর শিরোনামগুলো ব্যবহার করে: Added, Changed, Fixed, Removed আর Security।</p>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>Deployment guide-এ আসল command, আর প্রতিটা ধাপের পরে যাচাই।</li><li><code>.env.example</code>-এ সব variable থাকবে, কোনো আসল গোপন তথ্য নয়।</li><li>ডেটাবেজ বদলাও Expand, Migrate, Contract ক্রমে; release notes আর changelog লেখো আলাদা পাঠকের কথা ভেবে।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>টিমের সবচেয়ে নতুন সদস্যকে শুধু guide দেখে staging-এ ডিপ্লয় করতে বলো, আর তুমি কোনো সাহায্য না করে পাশে বসে থাকো। সে যেখানে আটকাবে, guide-এর ঠিক সেখানটাতেই আরও লেখা দরকার।</p></div>
+</section>
+
+<section class="sheet ch" id="ch11" data-n="১১" data-t="প্রোডাকশনে গোলমাল: runbook আর postmortem" data-rh="অধ্যায় ১১">
+ <div class="ch-head"><span class="num">১১</span><h2>প্রোডাকশনে গোলমাল: runbook আর postmortem</h2></div>
+ <div class="scene"><p>রিলিজের দুই সপ্তাহ পর, এক মঙ্গলবার সকাল ৯:৪০-এ HR থেকে ফোন: "সকাল থেকে কোনো ম্যানেজারের কাছে আবেদনের ইমেইল যাচ্ছে না।" আবেদন জমা ঠিকই পড়ছিল, শুধু নোটিফিকেশন যাচ্ছিল না। কারণ খুঁজে পেতে লাগল দুই ঘণ্টা। Redis-এর memory ভরে গিয়েছিল, আর cache-এর জায়গা খালি করতে গিয়ে সে নোটিফিকেশনের queue থেকেও কাজ মুছে দিচ্ছিল।</p></div>
+ <h3>Runbook</h3>
+ <p>Runbook লেখো এমন কারও কথা ভেবে, যাকে এইমাত্র ঘুম থেকে টেনে তোলা হয়েছে, যার ঘাড়ে চাপ, আর যে হয়তো সিস্টেমটা ভালো করে চেনেও না। ব্যাখ্যা কম রাখো, ধাপগুলো পরিষ্কার করো, আর প্রতিটা ধাপের পরে লেখো সব ঠিক থাকলে কী দেখা যাবে।</p>
+ <article class="ex"><div class="ex-h"><span>RUNBOOK-004</span><span class="k">নোটিফিকেশনের queue</span></div><div class="ex-b">
+  <h5>নোটিফিকেশন যাচ্ছে না</h5>
+  <dl><dt>লক্ষণ</dt><dd>আবেদন জমা পড়ছে, কিন্তু অনুমোদনকারী ইমেইল পাচ্ছেন না; queue-তে কাজ জমছে।</dd>
+  <dt>যা দেখবে</dt><dd><ol style="margin:.2em 0;padding-left:1.3em"><li><code>redis-cli INFO memory</code> চালাও। <code>used_memory</code> কি <code>maxmemory</code>-এর কাছাকাছি?</li><li>Worker-এর log-এ <code>OOM</code> বা <code>job not found</code> আছে কি না দেখো।</li><li>SMTP দিয়ে একটা টেস্ট ইমেইল পাঠিয়ে দেখো, গোলমাল mail server-এ কি না।</li></ol></dd>
+  <dt>সমাধান</dt><dd>Memory ভরা থাকলে cache-এর key (<code>leave:cache:*</code>) মুছে ফেলো, কিন্তু queue-এর key ভুলেও মুছবে না। তারপর worker আবার চালু করো।</dd>
+  <dt>ঠিক হলো কি না</dt><dd>একটা টেস্ট আবেদন জমা দাও। এক মিনিটের মধ্যে ইমেইল আসার কথা।</dd>
+  <dt>৩০ মিনিটেও ঠিক না হলে</dt><dd>নাদিয়াকে ফোন করো, আর HR-কে জানাও যে আবেদনগুলো নিরাপদেই আছে, শুধু ইমেইল দেরিতে যাবে।</dd></dl>
+ </div></article>
+
+ <h3>Postmortem</h3>
+ <p>ঝামেলা মিটে গেলে একটা postmortem লেখো, যাতে একই ঘটনা আর না ঘটে। লেখাটা হবে <strong>blameless</strong>, মানে কারও ঘাড়ে দোষ চাপানো নয়: খোঁজো সিস্টেমের কোন দুর্বলতা ভুলটাকে সম্ভব করল। মানুষকে দোষ দিলে পরের বার ভুলটা চাপা দেওয়া হয়।</p>
+ <article class="ex"><div class="ex-h"><span>POSTMORTEM-2026-12-15</span><span class="k">Severity 2</span></div><div class="ex-b">
+  <h5>দুই ঘণ্টা নোটিফিকেশন বন্ধ</h5>
+  <dl><dt>প্রভাব</dt><dd>৩৭টা আবেদনের ইমেইল দেরিতে গেছে। কোনো আবেদন বা ডেটা হারায়নি।</dd>
+  <dt>সময়রেখা</dt><dd>০৯:৪০ HR-এর ফোন · ১০:১৫ কারণ ধরা পড়ল · ১১:২০ সমাধান, queue খালি</dd>
+  <dt>আসল কারণ</dt><dd>Cache আর queue একই Redis-এ। Memory ভরলে eviction policy queue-এর key-ও মুছে দেয়।</dd>
+  <dt>যা ভালো হয়েছে</dt><dd>আবেদনগুলো ডেটাবেজে নিরাপদ ছিল, আর HR-কে দ্রুত জানানো গেছে।</dd>
+  <dt>যা ঠিক হয়নি</dt><dd>Queue-তে কত কাজ জমল তার কোনো alert ছিল না, তাই আমাদের আগে ব্যবহারকারীরাই টের পেয়েছেন।</dd>
+  <dt>এখন যা করতে হবে</dt><dd><ul><li>Queue-তে ১০০-র বেশি কাজ জমলে alert। রাফি, ২২ ডিসেম্বর</li><li>Queue-এর জন্য আলাদা Redis (ADR-005)। নাদিয়া, জানুয়ারি</li><li>RUNBOOK-004 লেখা। হয়ে গেছে</li></ul></dd></dl>
+ </div></article>
+ <p>ছয় নম্বর অধ্যায়ের আর্কিটেকচারের ছবিতে Redis-এর গায়ে লেখা ছিল "Cache আর নোটিফিকেশনের queue"। এই প্রশ্নটা মাথায় নিয়ে কেউ ছবিটা দেখলে দুই মাস আগেই ঝুঁকিটা চোখে পড়ত।</p>
+
+ <h3>Technical debt register</h3>
+ <p>ডেডলাইনের চাপে যেসব শর্টকাট নিতে হয়েছে, তার একটা তালিকা; সঙ্গে প্রতিটার ঝুঁকি আর কতটা জরুরি। যে ঋণ কেউ লিখে রাখে না, তা শোধের পরিকল্পনাতেও কোনোদিন ওঠে না।</p>
+ <div class="scroll"><table><thead><tr><th>ID</th><th>শর্টকাট</th><th>ঝুঁকি</th><th>অগ্রাধিকার</th></tr></thead><tbody>
+  <tr><td class="mono">TD-001</td><td>Cache আর queue একই Redis-এ</td><td>আবার নোটিফিকেশন বন্ধ হতে পারে</td><td><span class="pri h">High</span></td></tr>
+  <tr><td class="mono">TD-002</td><td>রিপোর্টের query-তে index নেই</td><td>কর্মী বাড়লে মাসিক রিপোর্ট ধীর হবে</td><td><span class="pri m">Medium</span></td></tr>
+  <tr><td class="mono">TD-003</td><td>ইমেইলের template কোডের ভেতরে</td><td>HR নিজে লেখা বদলাতে পারেন না</td><td><span class="pri lo">Low</span></td></tr>
+ </tbody></table></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>Runbook চাপের মধ্যে থাকা মানুষকে দেয় ধাপ, প্রতিটার পরে যাচাই, আর কাকে ডাকতে হবে।</li><li>Postmortem খোঁজে সিস্টেমের দুর্বলতা, আর শেষ হয় দায়িত্ব ও তারিখসহ করণীয় দিয়ে।</li><li>Technical debt লিখে না রাখলে তা শোধের পরিকল্পনায় আসে না।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>গত বছর প্রোডাকশনে সবচেয়ে বেশিবার যে ঝামেলা হয়েছে, তার জন্য একটা runbook লেখো, আর পরের বার যার on-call, তাকে দিয়ে পড়িয়ে নাও।</p></div>
+</section>
+
+<section class="sheet ch" id="ch12" data-n="১২" data-t="হাতবদল: ব্যবহারকারী আর নতুন ডেভেলপারের জন্য" data-rh="অধ্যায় ১২">
+ <div class="ch-head"><span class="num">১২</span><h2>হাতবদল: ব্যবহারকারী আর নতুন ডেভেলপারের জন্য</h2></div>
+ <p class="lead">হাতবদলের সময় পুরো প্রজেক্ট জুড়ে যে ডকুমেন্টগুলো রাখা হয়েছে, সেগুলো যাচাই করে, গুছিয়ে, ঠিক মানুষের হাতে তুলে দাও। নতুন করে প্রায় কিছুই লিখতে হওয়ার কথা নয়।</p>
+ <h3>ক্লায়েন্টের জন্য প্যাকেজ</h3>
+ <div class="scroll"><table><thead><tr><th>ডকুমেন্ট</th><th>কার জন্য</th><th>কী থাকবে</th></tr></thead><tbody>
+  <tr><td>User guide</td><td>কর্মী আর ম্যানেজার</td><td>কাজ ধরে ধরে ছোট নির্দেশনা, যেমন "কীভাবে ছুটির আবেদন করবেন", সঙ্গে স্ক্রিনশট</td></tr>
+  <tr><td>Admin guide</td><td>HR admin</td><td>কর্মী যোগ করা, ছুটির ধরন আর কোটা বদলানো, রিপোর্ট বের করা</td></tr>
+  <tr><td>Known limitations</td><td>ক্লায়েন্ট আর সাপোর্ট</td><td>কী কী এখনো হয় না, আর কবে আসার কথা</td></tr>
+  <tr><td>UAT sign-off</td><td>ক্লায়েন্টের ব্যবস্থাপনা</td><td>যাচাই করা পরিস্থিতিগুলো আর সই</td></tr>
+  <tr><td>সাপোর্ট ও অ্যাক্সেস</td><td>IT</td><td>কাকে ফোন করবেন, কোন অ্যাকাউন্ট কার কাছে, গোপন তথ্য কোথায় রাখা</td></tr>
+ </tbody></table></div>
+ <div class="note"><p>User guide-এর স্ক্রিনশটে যেন আসল কর্মীর নাম, বেতন বা NID না থাকে। ডেমো ডেটা দিয়ে স্ক্রিনশট নাও, নয়তো ওই জায়গাগুলো ঝাপসা করে দাও।</p></div>
+
+ <h3>নতুন ডেভেলপারের প্রথম দিন</h3>
+ <div class="scene"><p>রাফির প্রথম সপ্তাহটা কেটেছিল "এটা কোথায়, ওটা কোথায়" জিজ্ঞেস করে। পরের ডেভেলপার যোগ দেওয়ার আগে রাফি তার জন্য এক পাতা লিখে রাখল, ঠিক যে পাতাটা সে নিজে পেলে বর্তে যেত।</p></div>
+ <ol class="life">
+  <li><span class="dot">১</span><div><b>README</b><span>সিস্টেমটা কী, আর নিজের মেশিনে কীভাবে চালাতে হয়। এক ঘণ্টার মধ্যেই চালু হয়ে যাওয়ার কথা।</span></div></li>
+  <li><span class="dot">২</span><div><b>Architecture overview</b><span>এক পাতার ছবি: কোন অংশ কোথায়।</span></div></li>
+  <li><span class="dot">৩</span><div><b>Glossary</b><span>ব্যবসার শব্দগুলো। এগুলো না জানলে কোড পড়েও কূলকিনারা পাওয়া কঠিন।</span></div></li>
+  <li><span class="dot">৪</span><div><b>যে module-এ কাজ করবে, তার ফিচার ডক</b><span>নিয়ম, ADR আর API-র link সহ।</span></div></li>
+  <li><span class="dot">৫</span><div><b>ADR-এর তালিকা</b><span>শুধু শিরোনামগুলো পড়লেই বোঝা যায় সিস্টেমটা কেন এমন।</span></div></li>
+  <li><span class="dot">৬</span><div><b>প্রথম PR</b><span>ডকুমেন্টেশনের কোনো ভুল বা অস্পষ্ট জায়গা ঠিক করা। নতুন মানুষের চোখেই এগুলো আগে পড়ে।</span></div></li>
+ </ol>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>হাতবদলের প্যাকেজ বানাও প্রজেক্ট চলাকালীন রাখা ডকুমেন্ট থেকে। User guide লেখো কাজ ধরে ধরে, আর স্ক্রিনশটে আসল ব্যক্তিগত তথ্য রেখো না।</li><li>নতুন ডেভেলপার কোনটার পর কোনটা পড়বে, তা লিখে রাখো; আর তার প্রথম PR হোক ডকুমেন্টেশন ঠিক করা।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার প্রজেক্টে নতুন কেউ কোন ক্রমে পড়বে, ছয় লাইনে লেখো। যে লাইনের পাশে দেওয়ার মতো কোনো link নেই, তোমার পরের ডকুমেন্ট সেটাই।</p></div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="sheet part" id="part3" data-t="তৃতীয় ভাগ: ডকুমেন্টেশনকে বাঁচিয়ে রাখা" data-rh="তৃতীয় ভাগ" data-part="3">
+ <div class="pn">তৃতীয় ভাগ</div>
+ <h2>ডকুমেন্টেশনকে বাঁচিয়ে রাখা</h2>
+ <p>একটা ফিচার ভালো করে লিখে রাখা তুলনায় সহজ। কঠিন কাজটা হলো, বছরের পর বছর অনেক হাত যখন সিস্টেমটা বদলাচ্ছে, তখনো লেখাগুলোকে সত্যি রাখা।</p>
+</section>
+
+<section class="sheet ch" id="ch13" data-n="১৩" data-t="কোথায় রাখবে, কে লিখবে" data-rh="অধ্যায় ১৩">
+ <div class="ch-head"><span class="num">১৩</span><h2>কোথায় রাখবে, কে লিখবে</h2></div>
+ <p class="lead">কোড বদলালে যা বদলায়, তার জায়গা কোডের পাশেই।</p>
+ <div class="tools">
+  <div><b>Repository</b><span>README, ফিচার ডক, ADR, OpenAPI, runbook, CHANGELOG, glossary আর নিয়মগুলো। কোডের সঙ্গেই এদের রিভিউ হয়, version থাকে। (GitHub, GitLab)</span></div>
+  <div><b>Wiki</b><span>BRD, PRD, মিটিংয়ের সিদ্ধান্ত আর ক্লায়েন্টের সঙ্গে ভাগ করা পাতা; মানে ব্যবসার লোকেরা যা লেখেন বা পড়েন। (Notion, Confluence)</span></div>
+  <div><b>Issue tracker</b><span>স্টোরি, acceptance criteria, বাগ আর sprint; কাজ শেষ হলে যেগুলো বন্ধ হয়ে যায়। (Jira, Linear, GitHub Issues)</span></div>
+  <div><b>ডকুমেন্টেশন সাইট</b><span>Repository-র Markdown থেকে বানানো খোঁজা যায় এমন ওয়েবসাইট; টিম বড় হলে কাজে আসে। (MkDocs, Docusaurus)</span></div>
+ </div>
+ <p>Repository-র গঠন চেনা ছাঁচের হলে নতুন কেউ আন্দাজেই জিনিস খুঁজে পায়:</p>
+ <div class="code"><pre>hrms/
+├── README.md               # শুরু এখান থেকে
+├── CHANGELOG.md
+├── .env.example
+├── docs/
+│   ├── architecture.md     # এক পাতার overview
+│   ├── glossary.md
+│   ├── rules/leave.md      # BR-LV-01…
+│   ├── adr/
+│   │   ├── 0003-reserve-on-submit.md
+│   │   └── 0004-idempotent-approvals.md
+│   ├── features/leave.md
+│   ├── runbooks/notification-queue.md
+│   └── onboarding.md
+├── openapi.yaml
+└── .github/pull_request_template.md</pre></div>
+ <p>প্রথম দিনেই সব ফোল্ডার লাগে না। <code>adr/</code> ফোল্ডারটা বানাও যেদিন প্রথম ADR লিখবে।</p>
+
+ <h3>কে লিখবে</h3>
+ <p>যে সময়ে যার মাথায় বিষয়টা সবচেয়ে তাজা, প্রথম খসড়া সে-ই লিখবে। ছোট টিমে একজনকেই কয়েকটা ভূমিকা সামলাতে হয়; তবু প্রতিটা ডকুমেন্টের একজন নির্দিষ্ট <strong>owner</strong> থাকা চাই। যে ডকুমেন্ট পুরো টিমের, সেটা আসলে কেউ হালনাগাদ করে না।</p>
+ <div class="scroll"><table><thead><tr><th>ভূমিকা</th><th>যা লেখে ও দেখে রাখে</th></tr></thead><tbody>
+  <tr><td>বিজনেস অ্যানালিস্ট / PM</td><td>BRD, PRD, scope, glossary, business rule</td></tr>
+  <tr><td>টেক লিড / আর্কিটেক্ট</td><td>Architecture overview, বড় ADR, permission matrix</td></tr>
+  <tr><td>ডেভেলপার</td><td>ফিচার ডক, ছোট ADR, OpenAPI, কোডের comment, PR</td></tr>
+  <tr><td>QA</td><td>টেস্ট কেস, বাগ রিপোর্ট, UAT</td></tr>
+  <tr><td>DevOps / on-call</td><td>Deployment guide, runbook, postmortem</td></tr>
+  <tr><td>সাপোর্ট / টেকনিক্যাল রাইটার</td><td>User আর admin guide, known limitations</td></tr>
+ </tbody></table></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>কোডের সঙ্গে যা বদলায় তা repository-তে, ব্যবসার লেখা wiki-তে, আর চলমান কাজ ট্র্যাকারে।</li><li>Folder-এর গঠন রাখো চেনা ছাঁচে, আর প্রতিটা ডকুমেন্টকে দাও একজন নির্দিষ্ট owner।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার সবচেয়ে জরুরি পাঁচটা ডকুমেন্টের পাশে owner-এর নাম বসাও। যেগুলোর পাশে কোনো নাম বসানো গেল না, ওগুলোই সবার আগে পুরোনো হবে।</p></div>
+</section>
+
+<section class="sheet ch" id="ch14" data-n="১৪" data-t="সহজ করে লেখা" data-rh="অধ্যায় ১৪">
+ <div class="ch-head"><span class="num">১৪</span><h2>সহজ করে লেখা</h2></div>
+ <p class="lead">পড়তে কষ্ট হয় এমন ডকুমেন্টেশন মানুষ এড়িয়ে যায়, আর যে লেখা কেউ পড়ে না, তা কারও উপকারে আসে না।</p>
+ <h3>পাঁচটা অভ্যাস</h3>
+ <ol class="l">
+  <li>আগে ঠিক করো পাঠক কে। HR manager আর ডেভেলপার দুজনের জন্য একই পাতা লিখলে কারও কাজে লাগে না।</li>
+  <li>উত্তরটা আগে দাও। প্রথম লাইনেই বলো পাতাটা কী নিয়ে, আর মূল কথাটা কী।</li>
+  <li>নির্দিষ্ট হও। "কিছুক্ষণ পরে" নয়, লেখো "১ মিনিটের মধ্যে"; "সংশ্লিষ্ট ব্যক্তি" নয়, লেখো "রিপোর্টিং ম্যানেজার"।</li>
+  <li>প্রতিটা পাতাকে একটাই কাজ দাও। শেখানো, একটা কাজ করিয়ে দেওয়া, তথ্য জোগানো আর কারণ বোঝানো চারটা আলাদা কাজ (নিচে Diátaxis দেখো)।</li>
+  <li>Glossary-র শব্দগুলোই ব্যবহার করো। এক পাতায় "অনুমোদনকারী" আর অন্য পাতায় "সুপারভাইজার" লিখলে পাঠক ভাববে দুজন আলাদা মানুষ।</li>
+ </ol>
+ <div class="vs">
+  <div class="w"><h5>✕ আগে</h5><p>এই অংশে ছুটির বিষয়ে বিভিন্ন তথ্য দেওয়া হলো, যা ভবিষ্যতে কাজে লাগতে পারে। প্রয়োজনে সংশ্লিষ্ট ব্যক্তির সঙ্গে যোগাযোগ করে বিস্তারিত জেনে নেওয়া যেতে পারে।</p></div>
+  <div class="s"><h5>✓ পরে</h5><p>ছুটির আবেদন মঞ্জুর করেন কর্মীর রিপোর্টিং ম্যানেজার। তিনি নিষ্ক্রিয় থাকলে আবেদন যায় তাঁর নিজের ম্যানেজারের কাছে (BR-LV-05)।</p></div>
+ </div>
+
+ <h3>Diátaxis: চার রকম পাতা</h3>
+ <p>পাঠক কখনো শিখতে আসে, কখনো কাজের মাঝখান থেকে; কখনো কিছু করতে চায়, কখনো বুঝতে চায়। <a href="https://diataxis.fr/">Diátaxis</a> নামের কাঠামোটা এই দুই ভাগ ধরে ডকুমেন্টেশনকে চার রকমে সাজায়। যে পাতা চারটাই হতে চায়, সে কোনোটাই ঠিকমতো পারে না।</p>
+ <div class="dx"><div class="top"><span>শেখার সময়</span><span>কাজের সময়</span></div><div class="side"><span>করা</span><span>বোঝা</span></div>
+ <div class="quad">
+  <div><b>Tutorial</b><i>হাতে ধরে শেখানো</i><span>"প্রথম দিনেই নিজের মেশিনে HRMS চালাও।"</span></div>
+  <div><b>How-to guide</b><i>একটা কাজের ধাপ</i><span>"নতুন একটা ছুটির ধরন যোগ করো।"</span></div>
+  <div><b>Explanation</b><i>নকশার পেছনের কারণ</i><span>"জমার সময়েই কেন ছুটি আটকে রাখা হয়।"</span></div>
+  <div><b>Reference</b><i>খুঁজে দেখার তথ্য</i><span>OpenAPI, glossary, environment variable-এর তালিকা।</span></div>
+ </div></div>
+ <p class="cap">ওপরের সারি কিছু করার জন্য, নিচের সারি বোঝার জন্য। বাঁ দিকের কলাম শিখতে থাকা পাঠকের জন্য, ডান দিকের কলাম কাজের মাঝখানে থাকা পাঠকের জন্য।</p>
+
+ <h3>ছবিও লেখো text হিসেবে</h3>
+ <p>Diagram ছবির ফাইল হিসেবে রাখলে কেউ আর সেটা হালনাগাদ করে না, কারণ মূল ফাইল কোথায় বা কোন টুলে আঁকা, কেউ জানে না। তার বদলে <strong>Mermaid</strong> দিয়ে diagram লেখো text হিসেবে। GitHub আর বেশিরভাগ ডকুমেন্টেশন সাইট এটাকে নিজে থেকেই ছবিতে রূপ দেয়, আর diagram-এর পরিবর্তন অন্য সব পরিবর্তনের মতোই PR-এ দেখা যায়।</p>
+ <div class="code"><pre>```mermaid
+stateDiagram-v2
+  [*] --> PENDING
+  PENDING --> APPROVED
+  PENDING --> REJECTED
+  PENDING --> CANCELLED
+```</pre></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>পাঠক ঠিক করো, উত্তর আগে দাও, নির্দিষ্ট হও।</li><li>প্রতিটা পাতাকে Diátaxis-এর চার কাজের একটা দাও, আর diagram রাখো text হিসেবে, যাতে কোডের সঙ্গেই রিভিউ আর হালনাগাদ হয়।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার README-র প্রথম অনুচ্ছেদটা আবার পড়ো। প্রথম দুই লাইনে কি বোঝা যায় প্রজেক্টটা কী আর কীভাবে চালাতে হয়? না গেলে নতুন করে লেখো।</p></div>
+</section>
+
+<section class="sheet ch" id="ch15" data-n="১৫" data-t="পুরোনো হতে না দেওয়া" data-rh="অধ্যায় ১৫">
+ <div class="ch-head"><span class="num">১৫</span><h2>পুরোনো হতে না দেওয়া</h2></div>
+ <p class="lead">কোড বদলায় অথচ ডকুমেন্ট বদলায় না, এভাবেই ডকুমেন্ট পুরোনো হয়। তাই সমাধানও সোজা: দুটোকে একসঙ্গে বদলানো।</p>
+ <h3>Docs-as-Code</h3>
+ <p>ডকুমেন্টেশনকে কোডের মতোই সামলাও: একই repository, একই pull request, একই রিভিউ, একই CI। তাহলে ডকুমেন্টেশন হালনাগাদ করতে কেউ ভুলে গেলে merge-এর আগেই ধরা পড়বে।</p>
+ <ol class="flow">
+  <li><b>কোড আর Markdown একই repository-তে</b><span>ডকুমেন্টেশনেরও version থাকে</span></li>
+  <li><b>একই Pull Request</b><span>কোড আর ডকুমেন্টেশনের পরিবর্তন একসঙ্গে</span></li>
+  <li><b>রিভিউ</b><span>রিভিউয়ার কোডের পাশাপাশি ডকুমেন্টেশনও পড়েন</span></li>
+  <li><b>CI-তে যাচাই</b><span>ভাঙা link, Markdown, OpenAPI spec</span></li>
+  <li class="end"><b>Version করা ডকুমেন্টেশন সাইট</b></li>
+ </ol>
+ <p>CI-তে কয়েকটা যাচাই সহজেই জুড়ে দেওয়া যায়: ভাঙা link খুঁজতে lychee, Markdown-এর গঠন দেখতে markdownlint, আর OpenAPI spec ঠিক আছে কি না দেখতে Redocly CLI বা Spectral।</p>
+
+ <h3>কী বদলালে কোন ডকুমেন্ট</h3>
+ <div class="scroll"><table><thead><tr><th>যা বদলাল</th><th>যা হালনাগাদ করতে হবে</th></tr></thead><tbody>
+  <tr><td>নতুন ফিচার</td><td>স্টোরি, ফিচার ডক, user guide</td></tr>
+  <tr><td>API-র request বা response</td><td>openapi.yaml</td></tr>
+  <tr><td>ডেটাবেজের টেবিল</td><td>Migration, ERD, ফিচার ডকের "সাবধান" অংশ</td></tr>
+  <tr><td>ব্যবসায়িক নিয়ম</td><td>Rules ফাইল (একমাত্র জায়গা), সংশ্লিষ্ট টেস্ট</td></tr>
+  <tr><td>Role বা permission</td><td>Permission matrix</td></tr>
+  <tr><td>বড় টেকনিক্যাল সিদ্ধান্ত</td><td>নতুন ADR</td></tr>
+  <tr><td>নতুন environment variable</td><td>.env.example, deployment guide</td></tr>
+  <tr><td>প্রোডাকশনে গোলমাল</td><td>Postmortem, runbook</td></tr>
+  <tr><td>রিলিজ</td><td>CHANGELOG, release notes</td></tr>
+ </tbody></table></div>
+
+ <h3>প্রতিটা ডকুমেন্টের মাথায় পরিচয়</h3>
+ <div class="code"><pre>---
+owner: নাদিয়া
+status: active          # draft | active | deprecated | superseded
+last_reviewed: 2026-12-07
+---</pre></div>
+ <p>তিন মাসে একবার আধা ঘণ্টা বসে ডকুমেন্টেশন রিভিউ করো। যে পাতার <code>last_reviewed</code> তারিখ ছয় মাসের বেশি পুরোনো, তার owner পাতাটা পড়ে ঠিক করবেন: এখনো ঠিক আছে, হালনাগাদ লাগবে, নাকি মুছে ফেলার সময় হয়েছে।</p>
+
+ <h3>Definition of Done</h3>
+ <p>ফিচারকে "শেষ" বলার শর্তের মধ্যেই ডকুমেন্টেশন রাখলে আর আলাদা করে মনে রাখার দরকার পড়ে না। নিচের checklist-এ টিক দিয়ে দেখো, কিংবা copy করে PR template-এ বসিয়ে দাও।</p>
+ <div class="dod">
+  <div class="dod-h"><b>ফিচার শেষ, যখন…</b><span class="c" id="dodc">0/10</span><button type="button" id="dodcopy">Copy checklist</button></div>
+  <div class="meter"><i id="dodm"></i></div>
+  <ul id="dodl"></ul>
+ </div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>ডকুমেন্টেশন আর কোড বদলাও একই PR-এ, আর ভাঙা link বা ভুল spec ধরার কাজটা CI-কে দাও।</li><li>প্রতিটা ডকুমেন্টে owner, status আর last_reviewed রাখো, আর তিন মাস পরপর পুরোনো পাতাগুলো দেখো।</li><li>ডকুমেন্টেশনকে Definition of Done-এর ভেতরে রাখো।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার docs ফোল্ডারের সবচেয়ে পুরোনো পাঁচটা ফাইল খোলো, আর প্রতিটার ব্যাপারে ঠিক করো: রাখবে, হালনাগাদ করবে, নাকি মুছে ফেলবে।</p></div>
+</section>
+
+<section class="sheet ch" id="ch16" data-n="১৬" data-t="ডকুমেন্টেশন আর AI" data-rh="অধ্যায় ১৬">
+ <div class="ch-head"><span class="num">১৬</span><h2>ডকুমেন্টেশন আর AI</h2></div>
+ <p class="lead">AI coding agent অনেকটা খুব দ্রুত কাজ করা নতুন ডেভেলপারের মতো, যার প্রতিটা দিনই যেন প্রথম দিন। ভালো ডকুমেন্টেশন তাকেও ঠিক একইভাবে সাহায্য করে।</p>
+ <p>প্রথম অধ্যায়ে তিন রকম পাঠকের কথা বলেছিলাম; AI তাদের তৃতীয়জন, মেশিন। Agent-কে প্রজেক্ট বোঝাতে repository-র গোড়ায় একটা instruction ফাইল রাখো। সেটা হতে পারে <code>AGENTS.md</code>, কিংবা তোমার টুলের নিজস্ব ফাইল (<code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>, <code>.cursor/rules/</code>)। ফাইলটা ছোট রাখো, বিস্তারিতের জন্য ডকুমেন্টেশনের link দাও।</p>
+ <div class="code"><pre># AGENTS.md
+
+## Project
+HRMS for a garment factory. Read docs/architecture.md and docs/glossary.md first.
+
+## Commands
+npm test            # must pass before any PR
+npx prisma migrate dev
+
+## Rules
+- Business rules live in docs/rules/. Cite their IDs (BR-LV-01) in code comments.
+- Never update leave balances directly; use LeaveService.reserve()/release().
+- Every API change updates openapi.yaml in the same PR.
+- Never put real employee data in tests, fixtures or screenshots.</pre></div>
+
+ <h3>AI কোথায় সত্যিই কাজে আসে</h3>
+ <ul class="l">
+  <li>কোডের পরিবর্তন দেখে PR-এর বিবরণ আর changelog-এর খসড়া।</li>
+  <li>কোড আর ডকুমেন্টেশনের অমিল খুঁজে বের করা, যেমন spec-এ আছে অথচ কোডে নেই এমন endpoint।</li>
+  <li>পুরোনো, ডকুমেন্টেশনহীন module পড়ে একটা প্রাথমিক overview-এর খসড়া।</li>
+  <li>মিটিংয়ের নোট থেকে decision log আর ADR-এর খসড়া।</li>
+ </ul>
+ <div class="note"><p>খসড়া লিখুক AI, শেষ কথা বলুক মানুষ। AI এমন ব্যবসায়িক নিয়ম লিখে দিতে পারে, যা শুনতে একদম ঠিক অথচ ক্লায়েন্টের আসল নিয়মের সঙ্গে মেলে না। তাই নিয়ম, permission বা টাকাপয়সা নিয়ে যেকোনো লেখা যাচাই করাও এমন কাউকে দিয়ে, যে বিষয়টা জানে।</p></div>
+
+ <div class="sum"><h4>এক নজরে</h4><ul><li>AI agent-কে দাও একটা ছোট instruction ফাইল, যা তোমার ডকুমেন্টেশনের দিকে পথ দেখায়।</li><li>খসড়া লেখা আর অমিল খোঁজায় AI-কে কাজে লাগাও; নিয়ম বা টাকার ব্যাপারটা মানুষকে দিয়ে যাচাই করাও।</li></ul></div>
+ <div class="try"><h4>আজই করে দেখো</h4><p>তোমার repository-র জন্য দশ লাইনের একটা <code>AGENTS.md</code> লেখো: পড়া শুরু হবে কোথা থেকে, কোন command চালাতে হবে, আর তিনটা কাজ যা কখনোই করা যাবে না।</p></div>
+</section>
+
+<!-- ================= APPENDICES ================= -->
+<section class="sheet ch" id="appA" data-n="ক" data-t="পরিশিষ্ট ক: শুরুর টুলকিট" data-rh="পরিশিষ্ট ক">
+ <div class="ch-head"><span class="num">ক</span><h2>শুরুর টুলকিট: copy করার মতো template</h2></div>
+ <p>Template-গুলো ইচ্ছে করেই ছোট রাখা। যা লাগবে না মুছে দাও, আর নিজের প্রজেক্টের মাপে বদলে নাও।</p>
+ <h3>README.md</h3>
+ <div class="code"><pre># Project name
+One sentence: what it does and for whom.
+
+## Run locally
+cp .env.example .env
+npm ci && npx prisma migrate dev && npm run dev
+
+## Test
+npm test
+
+## Where things are
+- docs/architecture.md — one-page overview
+- docs/glossary.md — business terms
+- docs/adr/ — why things are the way they are
+- openapi.yaml — API contract
+
+## Owner
+Team / person, and how to reach them</pre></div>
+ <h3>ADR</h3>
+ <div class="code"><pre># ADR-000X: Short decision title
+Status: Proposed | Accepted | Superseded by ADR-00Y
+Date: YYYY-MM-DD    Deciders: names
+
+## Context
+What problem forces a decision now?
+
+## Options
+A. …  (pros / cons)
+B. …  (pros / cons)
+
+## Decision
+We choose … because …
+
+## Consequences
+What becomes easier, what becomes harder, what we must now do.</pre></div>
+ <h3>ফিচার ডক</h3>
+ <div class="code"><pre># Feature name
+owner: …   status: active   last_reviewed: YYYY-MM-DD
+
+## What it does
+Two or three sentences in business language.
+
+## Where things are
+Rules: BR-… · Decisions: ADR-… · API: openapi.yaml#/… · Stories: …
+
+## Code map
+src/… — what lives where
+
+## Careful
+The one or two things that will bite a newcomer.</pre></div>
+ <h3>Pull request</h3>
+ <div class="code"><pre>## What and why
+Link the story/bug. One paragraph.
+
+## Changes
+-
+
+## How it was verified
+-
+
+## Docs
+- [ ] openapi.yaml  - [ ] feature doc  - [ ] ADR  - [ ] N/A
+
+## Deploy notes
+Migrations, env vars, order of steps.</pre></div>
+ <h3>Postmortem</h3>
+ <div class="code"><pre># Postmortem: title (YYYY-MM-DD)
+Severity: …   Author: …
+
+## Impact        who was affected, how long, any data loss
+## Timeline      detected → mitigated → resolved
+## Root cause    the system weakness, not the person
+## Went well
+## Went badly
+## Actions       each with an owner and a due date</pre></div>
+</section>
+
+<section class="sheet ch" id="appB" data-n="খ" data-t="পরিশিষ্ট খ: আরও পড়তে চাইলে" data-rh="পরিশিষ্ট খ">
+ <div class="ch-head"><span class="num">খ</span><h2>আরও পড়তে চাইলে</h2></div>
+ <div class="scroll"><table><thead><tr><th>বিষয়</th><th>কোথায় পাবে</th></tr></thead><tbody>
+  <tr><td>ডকুমেন্টেশন সাজানোর কাঠামো</td><td><a href="https://diataxis.fr/">Diátaxis</a></td></tr>
+  <tr><td>টেকনিক্যাল লেখা শেখা</td><td><a href="https://developers.google.com/tech-writing">Google Technical Writing courses</a></td></tr>
+  <tr><td>ডকুমেন্টেশনের কমিউনিটি</td><td><a href="https://www.writethedocs.org/">Write the Docs</a></td></tr>
+  <tr><td>আর্কিটেকচারের ছবি</td><td><a href="https://c4model.com/">C4 Model</a></td></tr>
+  <tr><td>ADR-এর নমুনা আর টুল</td><td><a href="https://adr.github.io/">adr.github.io</a></td></tr>
+  <tr><td>API-র চুক্তি</td><td><a href="https://spec.openapis.org/">OpenAPI Specification</a></td></tr>
+  <tr><td>Commit message</td><td><a href="https://www.conventionalcommits.org/">Conventional Commits</a></td></tr>
+  <tr><td>Changelog</td><td><a href="https://keepachangelog.com/">Keep a Changelog</a></td></tr>
+  <tr><td>Text দিয়ে diagram</td><td><a href="https://mermaid.js.org/">Mermaid</a></td></tr>
+  <tr><td>ডকুমেন্টেশন সাইট</td><td><a href="https://www.mkdocs.org/">MkDocs</a> · <a href="https://docusaurus.io/">Docusaurus</a></td></tr>
+  <tr><td>Requirement-এর আন্তর্জাতিক মান</td><td>ISO/IEC/IEEE 29148</td></tr>
+ </tbody></table></div>
+</section>
+
+</main>
+
+<footer class="back" id="end" data-t="শেষ কথা">
+ <div class="back-in">
+  <h2>সেই রাতের শেষে</h2>
+  <p>শেষমেশ ভোর চারটায় Finance-এর পুরোনো এক ইমেইলে overtime-এর নিয়মটা পাওয়া গেল। পরদিন রাফি সেটা তিন লাইনের একটা ADR-এ লিখে রাখল। লিখতে লেগেছিল দশ মিনিট; অথচ ওই নিয়ম খুঁজতে চারজন মানুষের একটা গোটা রাত গেছে।</p>
+  <p class="creed">কী বানাতে চাও, লিখে ফেলো <em>বানানোর আগে</em>। কী ঠিক করলে আর কেন, লিখে রাখো <em>বানাতে বানাতে</em>। কীভাবে চালাতে হয়, ব্যবহার করতে হয় আর বদলাতে হয়, লিখে যাও <em>বানানো শেষে</em>।</p>
+  <p>যে টিম এই অভ্যাসটা রপ্ত করে, তাদের বানানো সফটওয়্যার অন্য কেউ বুঝতে পারে, চালাতে পারে, বদলাতেও পারে; যে বানিয়েছিল সে চলে যাওয়ার পরেও।</p>
+  <div class="colo">
+   <h3>রং আর অক্ষর</h3>
+   <div class="sw">
+    <div><i style="background:#6d1a2c"></i>বারগান্ডি, মূল রং<code>#6D1A2C</code></div>
+    <div><i style="background:#4a0f1d"></i>অক্সব্লাড, প্রচ্ছদ আর ভাগের পাতা<code>#4A0F1D</code></div>
+    <div><i style="background:#e8c97f"></i>পিতলরঙা সোনালি, অ্যাকসেন্ট<code>#E8C97F</code></div>
+    <div><i style="background:#1f5a5e"></i>গাঢ় টিল, নোট আর কাজ<code>#1F5A5E</code></div>
+    <div><i style="background:#f7ecec"></i>হালকা গোলাপি, ঘটনা আর টেবিল<code>#F7ECEC</code></div>
+    <div><i style="background:#fffcfb"></i>কাগজ, পাতা<code>#FFFCFB</code></div>
+    <div><i style="background:#241419"></i>কালি, লেখা<code>#241419</code></div>
+   </div>
+   <p style="font-size:15px">শিরোনামে Gloock আর Noto Serif Bengali, মূল লেখায় Alegreya আর Noto Serif Bengali, আর কোডে JetBrains Mono।</p>
+  </div>
+  <div class="fin"><svg width="120" height="14" viewBox="0 0 120 14" fill="none" stroke="#e8c97f"><path d="M0 7h48M72 7h48"/><path d="M60 1l6 6-6 6-6-6z"/></svg>সমাপ্ত</div>
+ </div>
+</footer>
+
+<script>
+{
+const BN=document.documentElement.lang==='bn';
+const num=n=>BN?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
+const T=BN?{book:'সফটওয়্যার ডকুমেন্টেশন',end:'শেষ কথা',endp:'শেষ',copied:'Copied ✓',fail:'Copy হয়নি',copy:'Copy',sep:'। '}
+          :{book:'Software Documentation',end:'Afterword',endp:'End',copied:'Copied ✓',fail:'Copy failed',copy:'Copy',sep:'. '};
+const ring=document.getElementById('ring');
+if(ring){let s='';for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2-Math.PI/2,x=100+62*Math.cos(a),y=100+62*Math.sin(a);s+=`<use href="#leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"/>`}ring.innerHTML=s}
+const sheets=[...document.querySelectorAll('.sheet')];
+let items='';
+sheets.forEach((s,i)=>{
+ const f=document.createElement('div');f.className='folio';f.textContent='— '+num(i+1)+' —';s.appendChild(f);
+ const rh=document.createElement('div');rh.className='rh';
+ const a=document.createElement('span');a.textContent=T.book;const b=document.createElement('span');b.textContent=s.dataset.rh||'';
+ rh.append(a,b);s.prepend(rh);
+ if(s.id==='contents')return;
+ const t=document.createElement('span');t.textContent=s.dataset.t;
+ if(s.classList.contains('part')){items+=`<li class="tp"><a href="#${s.id}" style="display:block;border:0;min-height:0;padding:0;color:inherit;font:inherit">${t.innerHTML}</a></li>`;return}
+ items+=`<li><a href="#${s.id}"><span class="n">${s.dataset.n||''}</span><span>${t.innerHTML}</span><span class="p">${num(i+1)}</span></a></li>`;
+});
+items+=`<li><a href="#end"><span class="n">✦</span><span>${T.end}</span><span class="p">${T.endp}</span></a></li>`;
+document.getElementById('toc').innerHTML=items;
+const dod=BN?['Acceptance criteria-র সবকটা পূরণ হয়েছে','Unit আর integration টেস্ট পাস করছে','কোড রিভিউ শেষ','যে নিয়মগুলো ছুঁয়েছে, তাদের ID কোড আর টেস্টে আছে','OpenAPI spec হালনাগাদ (দরকার হলে)','ফিচার ডক হালনাগাদ','বড় সিদ্ধান্ত হলে তার ADR লেখা হয়েছে','Migration আর রোলব্যাকের পথ PR-এ লেখা আছে','নতুন environment variable .env.example-এ যোগ হয়েছে','CHANGELOG-এ লাইন যোগ হয়েছে']
+ :['Acceptance criteria met','Unit and integration tests pass','Code review complete','Affected business-rule IDs cited in code and tests','OpenAPI spec updated (if applicable)','Feature doc updated','ADR written for any significant decision','Migration and rollback path written in the PR','New env variables added to .env.example','CHANGELOG entry added'];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('dod2-'+(BN?'bn':'en'))||'[]')}catch(e){}
+const ul=document.getElementById('dodl');
+if(ul){
+ ul.innerHTML=dod.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}"${saved[i]?' checked':''}><span>${t}</span></label></li>`).join('');
+ const upd=()=>{const b=[...ul.querySelectorAll('input')].map(x=>x.checked),c=b.filter(Boolean).length;document.getElementById('dodc').textContent=num(c)+'/'+num(dod.length);document.getElementById('dodm').style.width=(c/dod.length*100)+'%';try{localStorage.setItem('dod2-'+(BN?'bn':'en'),JSON.stringify(b))}catch(e){}};
+ ul.addEventListener('change',upd);upd();
+}
+const flash=(btn,txt)=>{const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1400)};
+const copy=async(t,btn)=>{try{await navigator.clipboard.writeText(t);flash(btn,T.copied)}catch(e){flash(btn,T.fail)}};
+const dc=document.getElementById('dodcopy');if(dc)dc.addEventListener('click',e=>copy(dod.map(t=>'- [ ] '+t).join('\n'),e.currentTarget));
+document.querySelectorAll('.code').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='copy';b.textContent=T.copy;b.addEventListener('click',()=>copy(c.querySelector('pre').textContent,b));c.appendChild(b)});
+const now=document.getElementById('now'),prog=document.getElementById('prog');
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const s=e.target;now.textContent=(s.dataset.n?s.dataset.n+T.sep:'')+(s.dataset.t||'')}})},{rootMargin:'-30% 0px -60% 0px'});
+[...sheets,document.getElementById('end')].forEach(s=>io.observe(s));
+let tk=false;const onScroll=()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const h=document.documentElement,m=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+(m>0?h.scrollTop/m:0)+')';tk=false})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+}
+</script>
+</body>
+</html>

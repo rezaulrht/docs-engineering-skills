@@ -1,0 +1,140 @@
+---
+name: docs-companion
+description: Use when a new project is starting, and on every change after that ("we're starting a new app", "kickoff docs", "update the docs for this change", "we're releasing", "we had an incident"). Writes each document when the project reaches the stage that needs it and keeps it current.
+---
+
+# Docs companion
+
+Stays with a project from its first conversation to production and beyond. Instead of writing every document type up front, it writes each document at the moment a real problem calls for it, and updates the affected docs in the same change as the code.
+
+To keep it active for the whole project, ask the user to add this line to `AGENTS.md` (or `CLAUDE.md`):
+
+```markdown
+Use the docs-companion skill on every change.
+```
+
+## Know where the project is
+
+Before doing anything, work out the stage from the repository and the request:
+
+| Stage | Signs | Mode |
+|---|---|---|
+| Listen / understand | No code yet, or the user describes a problem or a client meeting | [Kickoff](#kickoff) |
+| Design / decide | Choosing a stack, a database, an API shape; the team disagrees | [Design and decisions](#design-and-decisions) |
+| Build / verify | A diff, a PR, a feature request, a bug | [Every change](#every-change) |
+| Release | "We're releasing", a version bump, a deploy | [Release](#release) |
+| Run | "Production is down", an alert, "we had an incident" | [Incident](#incident) |
+| Hand over | "Deliver to the client", "a new dev joins", UAT | [Handover](#handover) |
+
+If `docs-engineering` ran first, it handed you the survey, the tier and the user's answers. Otherwise read `AGENTS.md`, `docs/` and the recent git log before acting.
+
+## Rules
+
+- **Docs change in the same change as the code.** Never leave "update docs" for later.
+- **Write a document only when its problem has appeared.** Don't create empty folders. Create `docs/adr/` the day the first ADR is written.
+- **Never invent** business rules, sources, approvers, owners or numbers in goals. Ask through `docs-interview` (one question at a time, with a recommended answer) or mark `to confirm`.
+- **Rules live in one file**, cited everywhere by ID. **Terms come from the glossary**, also in code names.
+- Every document starts with the metadata header (`owner`, `status`, `last_reviewed`).
+- Templates for every document are in [references/templates.md](references/templates.md).
+
+## Kickoff
+
+Write these, short, in this order:
+
+1. **BRD** (`docs/brd.md` or the wiki if the user chose it): the problem in numbers, measurable goals, stakeholders, how success is measured. Business language only.
+2. **Scope** with an explicit "Not in this release" list of at least three items.
+3. **Decision log**, one line per decision: date, decision, who.
+4. **Glossary** and **rules file**, nearly empty. Add the first terms and rules you heard; mark sources `to confirm` until the user names them.
+5. **`AGENTS.md`** with the companion line above (use `docs-for-agents` if installed).
+6. **README** with the one-sentence purpose, even before there is setup to describe.
+
+Ask the kickoff questions through `docs-interview`: the business problem and how it's measured, what's out of scope, who owns requirements.
+
+## Design and decisions
+
+- **Architecture overview**: one page, C4 Context and Container diagrams first (`docs-diagrams`).
+- **ERD** plus the meanings the schema can't express: units, allowed transitions, derived columns.
+- **Permission matrix** once there is more than one role.
+- **OpenAPI spec before the code.** Error responses cite rule IDs.
+- **ADR** for anything expensive to reverse: database, auth, monolith vs services, caching, multi-tenancy, deployment, or any genuine disagreement. Include the rejected options and the consequences. Never delete an ADR; supersede it.
+- **NFRs with numbers**: "95% of requests within 500 ms at 200 concurrent users", never "fast".
+
+## Every change
+
+For every diff, PR or feature request:
+
+1. **Classify the change** with the update matrix and update the matching docs in the same change:
+
+   | Change | Update |
+   |---|---|
+   | New feature | Story, feature doc, user guide |
+   | API request or response | `openapi.yaml` |
+   | Database table | Migration, ERD, feature doc's "Careful" section |
+   | Business rule | Rules file (the one place), affected tests |
+   | Role or permission | Permission matrix |
+   | Big technical decision | New ADR |
+   | New environment variable | `.env.example`, deployment guide |
+   | Production incident | Postmortem, runbook |
+   | Release | CHANGELOG, release notes |
+
+2. **Stories** have acceptance criteria in Given/When/Then, each citing the rule it enforces.
+3. **Code comments** explain why and cite IDs (`// See ADR-003, BR-LV-04.`). Never comment what the code plainly says.
+4. **Feature doc** per major module (`docs/features/<module>.md`): what it does, links to rules, ADRs, API and stories, a code map, and a "Careful" section. Link; don't repeat.
+5. **Tests** trace to acceptance criteria and rule IDs. A serious bug produces a bug report with root cause, often an ADR, and a regression test, each citing the previous ID.
+6. **PR description** using the template: what and why, changes, how verified, docs touched, deploy notes. Suggest Conventional Commit messages (`feat(leave): …`).
+7. **CHANGELOG**: add a line under `[Unreleased]`.
+8. Run the Definition of Done in [references/method.md](references/method.md) and tell the user which items are unmet.
+
+Details and examples for each change type: [references/change-playbook.md](references/change-playbook.md).
+
+## Release
+
+- **Deployment guide** with real commands and a check after each step. Test: could someone who has never deployed it follow it alone?
+- **`.env.example`** with every variable, no secrets.
+- **Database changes** in Expand → Migrate → Contract order, so any step can be rolled back.
+- **Rollback plan**: when, who decides, which commands, what happens to the data.
+- **CHANGELOG**: move `[Unreleased]` to a version and date (Keep a Changelog headings: Added, Changed, Fixed, Removed, Security).
+- **Release notes** for users, separate from the CHANGELOG: plain language, no ticket IDs.
+
+## Incident
+
+During: if a runbook exists, follow it; if not, keep a timeline of what was checked and done.
+
+After:
+
+1. **Postmortem** (`docs/postmortems/YYYY-MM-DD-<slug>.md`): impact, timeline, root cause as a system weakness, what went well and badly, actions with an owner and a due date each. Blameless.
+2. **Runbook** for the symptom (`docs/runbooks/<topic>.md`), written for someone woken at 3 a.m.: symptoms, checks with expected output, fix, confirm, escalate.
+3. **Tech debt register** entry if a shortcut caused it, and an **ADR** if the fix changes the architecture.
+4. Check whether the architecture overview showed the risk, and update it.
+
+## Handover
+
+Assemble from what already exists; very little should be written from scratch.
+
+- User guide and admin guide: task-based ("How to request leave"), screenshots with demo data only.
+- Known limitations, with when each is planned.
+- UAT sign-off: scenarios run, findings, who signed.
+- Support and access: whom to call, which account belongs to whom, where secrets live (locations only).
+- Onboarding order for new developers (template in the templates file). Their first PR is a docs fix.
+
+## Growth
+
+Watch for the signals of the next tier and suggest moving up when they appear:
+
+- the same "why?" question twice → ADRs;
+- a fifth developer or a second team → glossary, rules file, feature docs if not already there;
+- first production incident → runbooks, postmortems;
+- a second service or an external API consumer → versioned contracts, service catalog, CI doc checks;
+- compliance or a client security review → threat model, disaster recovery plan, ownership policy.
+
+## Finishing each document
+
+Run new or changed docs through `docs-voice` (English) or `docs-bangla`, add diagrams with `docs-diagrams` where structure or flow is involved, and keep `AGENTS.md` current with `docs-for-agents`. Before a release, run `docs-audit`.
+
+If one of those skills isn't installed: answer first, be specific, sentence-case headings, no filler; diagrams as Mermaid text with real names; one question at a time with a recommended answer.
+
+## Reference files
+
+- [references/change-playbook.md](references/change-playbook.md): what to update for each kind of change, with examples
+- [references/templates.md](references/templates.md): templates for every document type
+- [references/method.md](references/method.md): the life of a feature, Definition of Done, where docs live, owners

@@ -1,0 +1,252 @@
+openapi: 3.1.0
+info:
+  title: leave-app API
+  version: 0.3.0
+  description: Leave requests, approvals and balances. Reconstructed from src/routes on 2026-12-08. Rule IDs refer to docs/rules/leave.md.
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      security: []
+      responses:
+        '200':
+          description: The process is up. Doesn't check the database.
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean } } }
+  /api/v1/leaves:
+    post:
+      summary: Submit a leave request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewLeave' }
+      responses:
+        '201':
+          description: Created with status PENDING; the days are reserved (BR-LV-04) and the approver is emailed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaveRequest' }
+        '400':
+          description: >
+            INVALID_DATES, NO_WORKING_DAYS (BR-LV-07), UNKNOWN_LEAVE_TYPE, or
+            INSUFFICIENT_BALANCE (BR-LV-01).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409':
+          description: OVERLAP. Overlaps a pending or approved request (BR-LV-02).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: NO_APPROVER. No active manager above the employee (BR-LV-05).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/v1/leaves/mine:
+    get:
+      summary: The caller's own requests, newest first
+      responses:
+        '200':
+          description: List of requests
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LeaveRequest' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/leaves/pending:
+    get:
+      summary: Pending requests the caller can decide
+      description: Managers see requests where they are the approver; HR admins see all pending requests.
+      responses:
+        '200':
+          description: List of pending requests with the employee's name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/LeaveRequest'
+                    - type: object
+                      properties:
+                        employee: { type: object, properties: { name: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/leaves/{id}/approve:
+    post:
+      summary: Approve a pending request
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      responses:
+        '200':
+          description: APPROVED; reserved days become used days (BR-LV-04).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaveRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: FORBIDDEN (role), SELF_APPROVAL (BR-LV-03) or NOT_APPROVER (BR-LV-09).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/NotPending' }
+  /api/v1/leaves/{id}/reject:
+    post:
+      summary: Reject a pending request
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      responses:
+        '200':
+          description: REJECTED; reserved days are released (BR-LV-04).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaveRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: FORBIDDEN (role), SELF_APPROVAL (BR-LV-03) or NOT_APPROVER (BR-LV-09).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/NotPending' }
+  /api/v1/leaves/{id}/cancel:
+    post:
+      summary: Cancel your own pending request
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      responses:
+        '200':
+          description: CANCELLED; reserved days are released (BR-LV-04).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaveRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: FORBIDDEN. Only the requester can cancel (BR-LV-10).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/NotPending' }
+  /api/v1/balances/me:
+    get:
+      summary: The caller's balance for every leave type
+      parameters:
+        - name: year
+          in: query
+          required: false
+          schema: { type: integer }
+          description: Defaults to the current year (UTC).
+      responses:
+        '200':
+          description: One entry per leave type
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  year: { type: integer }
+                  balances:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        leaveType: { type: string }
+                        quota: { type: integer, description: Yearly quota plus counted carry-forward (BR-LV-08) }
+                        used: { type: integer }
+                        reserved: { type: integer }
+                        available: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/balances/{employeeId}:
+    patch:
+      summary: Set an employee's used and carried-forward days (HR admin only, BR-LV-11)
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [leaveTypeId, year]
+              properties:
+                leaveTypeId: { type: string, format: uuid }
+                year: { type: integer }
+                usedDays: { type: integer }
+                carriedDays: { type: integer, description: Stored as given; only 5 count towards the balance (BR-LV-08). }
+      x-to-confirm: Request body isn't validated in code; behaviour with missing usedDays or carriedDays is unclear.
+      responses:
+        '200':
+          description: The balance row after the change
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: HS256 token signed with JWT_SECRET; `sub` is the employee id, `role` is EMPLOYEE, MANAGER or HR_ADMIN.
+  parameters:
+    RequestId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    NewLeave:
+      type: object
+      required: [leaveTypeId, startDate, endDate]
+      properties:
+        leaveTypeId: { type: string, format: uuid }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        reason: { type: string }
+    LeaveRequest:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        employeeId: { type: string, format: uuid }
+        leaveTypeId: { type: string, format: uuid }
+        approverId: { type: string, format: uuid }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        days: { type: integer, description: Working days (BR-LV-07) }
+        reason: { type: [string, 'null'] }
+        status: { type: string, enum: [PENDING, APPROVED, REJECTED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        decidedAt: { type: [string, 'null'], format: date-time }
+    Error:
+      type: object
+      properties:
+        error: { type: string, description: Machine-readable code, e.g. OVERLAP }
+        message: { type: string }
+  responses:
+    Unauthenticated:
+      description: Missing or invalid bearer token
+      content:
+        application/json:
+          schema: { type: object, properties: { error: { type: string, const: UNAUTHENTICATED } } }
+    Forbidden:
+      description: The caller's role isn't allowed
+      content:
+        application/json:
+          schema: { type: object, properties: { error: { type: string, const: FORBIDDEN } } }
+    NotFound:
+      description: NOT_FOUND
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotPending:
+      description: NOT_PENDING. The request was already decided or cancelled (BR-LV-06).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
