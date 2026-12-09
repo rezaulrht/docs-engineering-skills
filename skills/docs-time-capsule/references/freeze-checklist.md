@@ -17,6 +17,24 @@ For the database server version, ask the running instance (`SELECT version();`) 
 
 Record the lockfile name and its last commit date: the lockfile, not `package.json`, is what reproduces the install.
 
+No lockfile? `npm ls` then shows what installs *today*, not what ran in production, and `npm ci` fails outright. Generate one and commit it as part of the freeze:
+
+```bash
+npm install --package-lock-only --ignore-scripts   # writes package-lock.json from today's resolution
+```
+
+In the capsule, label the versions "resolved at the freeze on YYYY-MM-DD", and add an open question: "What versions ran in production?"
+
+## Security advisories
+
+```bash
+npm audit --omit=dev          # needs the lockfile
+pip-audit                     # Python
+bundle audit check --update   # Ruby
+```
+
+List each advisory's package, severity and the first fixed version in the risks table. Don't fix them during a freeze unless the user asks; record them.
+
 ## Commands that must work
 
 Try each, in a clean checkout if possible, and record the date it worked:
@@ -67,6 +85,8 @@ Build the list from env var names (`STRIPE_*`, `SENDGRID_*`, `TWILIO_*`, `AWS_*`
 - **Domain renewal:** ask the user, or check the registrar; WHOIS often hides it.
 - **API keys and tokens with expiry:** personal access tokens, OAuth app secrets, cloud keys with rotation policies.
 - **Free tiers and inactivity rules:** some hosts pause or delete free databases and projects after weeks of inactivity. Record the rule and the date it will trigger.
+- **Backup retention:** managed databases often keep automatic backups only for days after the database is deleted. If the freeze ends with deleting infrastructure, a dump stored elsewhere is the only copy.
+- **No endoflife.date page?** Check the project's own support or release policy (its docs, GitHub releases, npm dist-tags). If there's no stated policy, write `to confirm` rather than a guessed date.
 
 ## Known limitations and debt
 

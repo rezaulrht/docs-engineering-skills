@@ -30,7 +30,7 @@ Two adjustments to the tier lists for a running app:
 
 Draft these in this order, each as its own PR unless the user prefers one:
 
-1. **README**: what the project is (one sentence), how to run it locally, how to test it, where things are, who owns it. Verify the setup commands against the lockfile, the `scripts` block and the Docker files. If you can run them, run them and fix what fails.
+1. **README**: what the project is (one sentence), how to run it locally, how to test it, where things are, who owns it. Verify the setup commands against the lockfile, the `scripts` block and the Docker files. If you can run them, run them and fix what fails. With no lockfile, `npm ci` fails: write `npm install`, and add "Commit a lockfile" to the open questions, since without one nobody can reproduce what runs in production.
 2. **`.env.example`**: every variable the app reads, with purpose, whether it's required, and a fake example value. Search the code and the config that tools read (`env("DATABASE_URL")` in `prisma/schema.prisma`, Compose files); never copy values from a real `.env`.
 3. **Architecture overview**: one page, container diagram first (use `docs-diagrams` if installed), then a table of parts, then links to data and decisions.
 4. **OpenAPI spec**: reconstruct from the routes. Follow the extraction guide, section 3. Mark anything you couldn't determine with `x-to-confirm: <what>`.

@@ -512,14 +512,19 @@ frozen_on: YYYY-MM-DD
 4. docs/adr/ (titles)
 
 ## How to run it today
-| Thing | Version |
-|---|---|
-| Runtime | Node 20.11.1 (from .nvmrc) |
-| Database | PostgreSQL 15.4 |
-| Key packages | express 4.19.2, prisma 5.10.0 |
+| Thing | Version | Notes |
+|---|---|---|
+| Runtime | Node 24.11.1 (from .nvmrc) | or: "not pinned; engines >=20; verified on Node 24.11.1" |
+| Database | PostgreSQL 16.4 | from `SELECT version();` on the live server |
+| Key packages | express 4.22.3, prisma 5.22.0 | from the lockfile; say "resolved at the freeze" if the lockfile was created at the freeze |
+| Lockfile | package-lock.json, last changed YYYY-MM-DD | |
 
-Commands (verified on YYYY-MM-DD):
-<install, migrate, run, test>
+| Step | Command | Verified |
+|---|---|---|
+| Install | npm ci | YYYY-MM-DD, worked |
+| Migrate | npx prisma migrate deploy | not verified: no database available |
+| Test | npm test | YYYY-MM-DD, 41 passed |
+| Run | npm start | YYYY-MM-DD, health check 200 |
 
 Database dump and restore:
 <dump command>
@@ -548,10 +553,13 @@ See docs/tech-debt.md, or list the top items here.
 | Risk | Date | What happens | What to do |
 |---|---|---|---|
 | Node 20 end of life | 2026-04-30 | No security patches | Upgrade before reviving |
+| Open security advisories (npm audit) | Already open at the freeze | <package, severity, what an attacker can do> | Upgrade to <first fixed version> before going live |
+| Backups after the database is deleted | <retention, e.g. 7 days> | All data gone | Store a dump outside the hosting account |
 | TLS certificate for <domain> | YYYY-MM-DD | Site shows a warning | Renew at <provider> |
 | Domain <name> renewal | YYYY-MM-DD | Domain lost | Renew at <registrar> |
 
 ## Revival log
 | Date | Who | What broke | What was done |
 |---|---|---|---|
+| YYYY-MM-DD | <name> | <summary> | [Revival report](revivals/YYYY-MM-DD.md) |
 ```

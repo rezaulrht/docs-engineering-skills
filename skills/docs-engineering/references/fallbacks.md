@@ -21,7 +21,9 @@ Use a section here only when the full skill isn't installed. Each is the core of
 
 ## docs-companion (new app)
 
-- Kickoff: short BRD with measurable goals, scope with "not in this release", decision log, empty glossary and rules file, `AGENTS.md`.
+- Kickoff: ask first (problem in numbers, measurable goals, out of scope, owner), then write a short BRD, `docs/scope.md` with "not in this release" and the decision log, nearly empty glossary and rules file, `AGENTS.md`.
+- A document the update matrix names that doesn't exist yet isn't created for one change: keep the fact in `.env.example`, the README or the CHANGELOG until its stage arrives.
+- Before a release: no `Proposed` ADR the release depends on, rules it enforces confirmed or accepted by the owner, no High audit findings.
 - Every change: consult the update matrix in [method.md](method.md) and update the affected docs in the same change. ADR for costly decisions. Acceptance criteria in Given/When/Then.
 - Release: deployment guide, rollback plan, Expand → Migrate → Contract, release notes separate from CHANGELOG.
 - Incident: runbook and blameless postmortem with owned, dated actions.
@@ -30,8 +32,8 @@ Use a section here only when the full skill isn't installed. Each is the core of
 
 ## docs-time-capsule (dormant app)
 
-- Freeze: write `docs/TIME-CAPSULE.md` (template in [templates.md](templates.md)): exact runtime, database and key package versions; dump and restore commands; last known good deploy; where accounts, domains, hosting, DNS and secrets live (names and locations, never values); known limitations and open debt; risks with dates; a read-this-first order.
-- Revive: before new work, check the capsule against reality: does it install, build, migrate and pass tests; which dependencies are past end of life; which external APIs changed; which credentials, certificates and domains expired. Update the capsule and report what broke.
+- Freeze: commit a lockfile if there's none (and say versions are "resolved at the freeze"), run the security audit, then write `docs/TIME-CAPSULE.md` (template in [templates.md](templates.md)): exact runtime, database and key package versions; dump and restore commands; last known good deploy; where accounts, domains, hosting, DNS and secrets live (names and locations, never values); known limitations and open debt; risks with dates; a read-this-first order.
+- Revive: before new work, in a fresh clone (never an old working folder), check the capsule against reality: does it install, build, migrate and pass tests; which dependencies are past end of life; which external APIs changed; which credentials, certificates and domains expired. Update the capsule and report what broke.
 
 ## docs-diagrams
 

@@ -62,17 +62,27 @@ AGENTS.md
 openapi.yaml
 .github/pull_request_template.md
 docs/
-  architecture.md
+  brd.md                   # unless business writing lives in the wiki
+  scope.md                 # in / not in this release, and the decision log
+  architecture.md          # one page; NFRs with numbers can go here
+  data.md                  # ERD and what the schema can't say
+  permissions.md           # once there is more than one role
   glossary.md
   rules/<area>.md          # BR-<AREA>-NN
   adr/NNNN-<slug>.md
   features/<module>.md
-  runbooks/<topic>.md
-  postmortems/YYYY-MM-DD-<slug>.md
-  tech-debt.md
   deployment.md
+  release-notes/<version>.md
+  runbooks/<topic>.md      # RUNBOOK-NNN
+  postmortems/YYYY-MM-DD-<slug>.md
+  tech-debt.md             # TD-NNN
+  open-questions.md
   onboarding.md
+  TIME-CAPSULE.md          # only when the app is frozen
+  revivals/YYYY-MM-DD.md   # one report per revival
 ```
+
+User stories and their acceptance criteria live in the issue tracker. With no tracker, put the story in the PR description, and copy the criteria worth keeping into the feature doc.
 
 ## Who owns what
 
@@ -114,10 +124,14 @@ Files whose format belongs to a tool don't get the header, because it would brea
 | Role or permission | Permission matrix |
 | Big technical decision | New ADR |
 | New environment variable | `.env.example`, deployment guide |
+| New or changed command, script, port or setup step | README, `AGENTS.md`, deployment guide |
+| New dependency or lockfile change | Nothing, unless it's infrastructure (architecture overview, ADR) or a security fix (CHANGELOG `Security`) |
 | Production incident | Postmortem, runbook |
 | Release | CHANGELOG, release notes |
 
 Docs change in the same PR as the code. A separate "update the docs" ticket rarely gets done.
+
+When the matrix names a document that doesn't exist yet, don't create it just for this change. Put the fact where that document will be written from, and write the document when its stage arrives: env vars stay in `.env.example` and the README until the deployment guide is written at the first release; user-facing features are listed in the CHANGELOG until the user guide is written at handover.
 
 ## Definition of Done
 

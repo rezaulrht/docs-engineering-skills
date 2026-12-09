@@ -9,6 +9,15 @@ All notable changes to this project are documented here. The format follows [Kee
 - PDF build: `references/pdf-output.md`, a build script (`build-docs-pdf.mjs`) and an example config. PDFs are always built from Markdown (ADR-0004).
 - `docs-audit` flags committed PDFs older than the docs they're built from.
 - README: a before/after image of `examples/leave-app` (`docs/assets/leave-app-before-after.png`, rebuilt from the `.html` next to it).
+- End-to-end test runs for `docs-companion` and `docs-time-capsule` (docs/testing/2026-12-09-companion-and-time-capsule.md).
+
+### Changed
+- Standard docs layout now names every document's location (scope, data, permissions, release notes, open questions, revival reports); update matrix has a row for new commands and says what to do when the target document doesn't exist yet.
+- `docs-companion`: asks kickoff questions before writing, has a release gate (no Proposed ADRs, confirmed rules, clean audit), and writes runbooks only when on-call can act.
+- `docs-time-capsule`: commits a lockfile at freeze if missing, runs a security audit at freeze, and revives in a fresh clone.
+
+### Fixed
+- `examples/leave-app-documented` said `npm ci` though the app has no lockfile.
 
 ## [0.1.0] - 2026-12-08
 

@@ -39,22 +39,22 @@ If `docs-engineering` ran first, it handed you the survey, the tier and the user
 
 ## Kickoff
 
-Write these, short, in this order:
+First ask the kickoff questions through `docs-interview`, one at a time: the business problem in numbers and how success will be measured, what is out of scope for the first release, and who owns requirements. The BRD's goals need the user's numbers; never fill them in yourself.
 
-1. **BRD** (`docs/brd.md` or the wiki if the user chose it): the problem in numbers, measurable goals, stakeholders, how success is measured. Business language only.
-2. **Scope** with an explicit "Not in this release" list of at least three items.
-3. **Decision log**, one line per decision: date, decision, who.
+Then write these, short, in this order:
+
+1. **BRD** (`docs/brd.md`, or the wiki if the user chose it): the problem in numbers, measurable goals, stakeholders, how success is measured. Business language only.
+2. **Scope** (`docs/scope.md`) with an explicit "Not in this release" list of at least three items.
+3. **Decision log**, one line per decision: date, decision, who. Keep it at the end of `docs/scope.md`.
 4. **Glossary** and **rules file**, nearly empty. Add the first terms and rules you heard; mark sources `to confirm` until the user names them.
-5. **`AGENTS.md`** with the companion line above (use `docs-for-agents` if installed).
+5. **`AGENTS.md`** with the companion line above (use `docs-for-agents` if installed). With no code yet, write "Commands: none yet" and fill them in with the first change that adds them.
 6. **README** with the one-sentence purpose, even before there is setup to describe.
-
-Ask the kickoff questions through `docs-interview`: the business problem and how it's measured, what's out of scope, who owns requirements.
 
 ## Design and decisions
 
 - **Architecture overview**: one page, C4 Context and Container diagrams first (`docs-diagrams`).
 - **ERD** plus the meanings the schema can't express: units, allowed transitions, derived columns.
-- **Permission matrix** once there is more than one role.
+- **Permission matrix** (`docs/permissions.md`, or a section of the architecture page while it's small) once there is more than one role.
 - **OpenAPI spec before the code.** Error responses cite rule IDs.
 - **ADR** for anything expensive to reverse: database, auth, monolith vs services, caching, multi-tenancy, deployment, or any genuine disagreement. Include the rejected options and the consequences. Never delete an ADR; supersede it.
 - **NFRs with numbers**: "95% of requests within 500 ms at 200 concurrent users", never "fast".
@@ -74,10 +74,13 @@ For every diff, PR or feature request:
    | Role or permission | Permission matrix |
    | Big technical decision | New ADR |
    | New environment variable | `.env.example`, deployment guide |
+   | New or changed command, script, port or setup step | README, `AGENTS.md`, deployment guide |
    | Production incident | Postmortem, runbook |
    | Release | CHANGELOG, release notes |
 
-2. **Stories** have acceptance criteria in Given/When/Then, each citing the rule it enforces.
+   If a document the matrix names doesn't exist yet (no deployment guide or user guide before the first release), don't create it for this change. Keep the fact where that document will be written from (`.env.example` and the README, the CHANGELOG), and say so in the PR's Docs section.
+
+2. **Stories** have acceptance criteria in Given/When/Then, each citing the rule it enforces. They live in the tracker; with no tracker, put the story in the PR description and copy the criteria worth keeping into the feature doc.
 3. **Code comments** explain why and cite IDs (`// See ADR-003, BR-LV-04.`). Never comment what the code plainly says.
 4. **Feature doc** per major module (`docs/features/<module>.md`): what it does, links to rules, ADRs, API and stories, a code map, and a "Careful" section. Link; don't repeat.
 5. **Tests** trace to acceptance criteria and rule IDs. A serious bug produces a bug report with root cause, often an ADR, and a regression test, each citing the previous ID.
@@ -89,12 +92,20 @@ Details and examples for each change type: [references/change-playbook.md](refer
 
 ## Release
 
-- **Deployment guide** with real commands and a check after each step. Test: could someone who has never deployed it follow it alone?
+Before anything else, check the release isn't built on open questions:
+
+- no ADR the release depends on is still `Proposed` (security and auth decisions especially);
+- every rule the release enforces either has a confirmed source and approver, or the owner has accepted shipping it as is (record that in the decision log);
+- `docs-audit` finds nothing High in the docs the release touches.
+
+Report anything that fails as a blocker, and let the user decide. Then:
+
+- **Deployment guide** with real commands and a check after each step. Test: could someone who has never deployed it follow it alone? If the app has no health check to verify against, use a real read-only request and add the missing health endpoint to the tech debt register.
 - **`.env.example`** with every variable, no secrets.
 - **Database changes** in Expand → Migrate → Contract order, so any step can be rolled back.
 - **Rollback plan**: when, who decides, which commands, what happens to the data.
 - **CHANGELOG**: move `[Unreleased]` to a version and date (Keep a Changelog headings: Added, Changed, Fixed, Removed, Security).
-- **Release notes** for users, separate from the CHANGELOG: plain language, no ticket IDs.
+- **Release notes** for users (`docs/release-notes/<version>.md`), separate from the CHANGELOG: plain language, no ticket IDs.
 
 ## Incident
 
@@ -103,7 +114,7 @@ During: if a runbook exists, follow it; if not, keep a timeline of what was chec
 After:
 
 1. **Postmortem** (`docs/postmortems/YYYY-MM-DD-<slug>.md`): impact, timeline, root cause as a system weakness, what went well and badly, actions with an owner and a due date each. Blameless.
-2. **Runbook** for the symptom (`docs/runbooks/<topic>.md`), written for someone woken at 3 a.m.: symptoms, checks with expected output, fix, confirm, escalate.
+2. **Runbook** for the symptom (`docs/runbooks/<topic>.md`), written for someone woken at 3 a.m.: symptoms, checks with expected output, fix, confirm, escalate. Write one when on-call can act on the symptom (restart, free space, fail over, fall back to a manual process). If the only fix is a code change, the regression test and the ADR do that job instead.
 3. **Tech debt register** entry if a shortcut caused it, and an **ADR** if the fix changes the architecture.
 4. Check whether the architecture overview showed the risk, and update it.
 

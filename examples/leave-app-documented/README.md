@@ -14,7 +14,7 @@ You need Node.js 20 or later and a PostgreSQL database.
 
 ```bash
 cp .env.example .env        # then set DATABASE_URL and JWT_SECRET
-npm ci
+npm install                 # no lockfile yet, so npm ci won't work (open question 8)
 npx prisma migrate dev      # creates the tables
 npm run db:seed             # demo leave types and three demo users
 npm run dev

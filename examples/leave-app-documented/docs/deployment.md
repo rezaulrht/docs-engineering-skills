@@ -28,7 +28,7 @@ Draft. The repository has no deploy configuration, so where it runs and who depl
    Check: "All migrations have been successfully applied."
 3. Install and start.
    ```bash
-   npm ci --omit=dev
+   npm install --omit=dev      # npm ci once a lockfile is committed (open question 8)
    npx prisma generate
    npm start
    ```

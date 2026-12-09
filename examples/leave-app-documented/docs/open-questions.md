@@ -15,3 +15,4 @@ last_reviewed: 2026-12-08
 | 5 | Where does the app run, who deploys it, and where do production secrets live? | docs/deployment.md | 2026-12-08 | to confirm |
 | 6 | Why were reserve-on-submit and status-guarded updates chosen, and what else was considered? | ADR-0001, ADR-0002 | 2026-12-08 | to confirm |
 | 7 | Should a request that spans New Year be split between two years' balances? Today it counts against the start year. | docs/data.md | 2026-12-08 | to confirm |
+| 8 | There's no lockfile, so installs aren't reproducible and `npm ci` fails. Commit `package-lock.json`? | README.md, docs/deployment.md | 2026-12-09 | to confirm |

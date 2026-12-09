@@ -23,14 +23,16 @@ Two modes. Ask which one if the request doesn't say: **freeze** (the app is fini
 
 Use [references/freeze-checklist.md](references/freeze-checklist.md) for commands. Collect:
 
-- runtime, database and key package versions, exactly;
+- whether a lockfile is committed (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `poetry.lock`, `Gemfile.lock`…). Without one, the versions that ran in production can't be recovered: generate one from today's resolution, commit it as part of the freeze, and say in the capsule that the versions are "resolved at the freeze", not "what ran in production";
+- runtime, database and key package versions, exactly. If the runtime isn't pinned (only a range like `>=20`), record the range, the version you verified with, and whether the range still allows an end-of-life version;
 - how to install, build, migrate, run and test, verified if possible;
 - the database dump and restore commands for this database engine;
 - the last known good deploy: commit, date, where it runs (read CI and deploy config, tags, the git log);
 - every external dependency: hosting, database host, email, SMS, payments, storage, auth provider, analytics, DNS, from env var names and SDK packages;
 - known limitations: TODOs, FIXMEs, skipped tests, disabled features, open issues the user points to;
 - open technical debt: the register if it exists, otherwise the top items from TODOs and the user;
-- dated risks: dependencies near end of life (check endoflife.date for the runtime, database and framework), certificates, domains, API keys or tokens with expiry, free tiers that delete inactive projects.
+- security advisories open today (`npm audit`, `pip-audit`, `bundle audit`): a frozen app keeps every vulnerability it has, so they go in the risks table now, not at revival;
+- dated risks: dependencies near end of life (check endoflife.date for the runtime, database and framework; if it has no page for a package, check the project's own release or support policy, and otherwise write `to confirm`), certificates, domains, API keys or tokens with expiry, free tiers that delete inactive projects, and backup retention (how long backups survive after the database is deleted).
 
 ### 2. Ask what only a person knows
 
@@ -61,12 +63,12 @@ Run `docs-voice` (or `docs-bangla`), `docs-diagrams` for the architecture overvi
 Check the capsule against reality before any new work. Don't upgrade anything yet: first find out what's broken.
 
 1. **Read** `docs/TIME-CAPSULE.md`, then the read-this-first list. Note the freeze date.
-2. **Rebuild** with the recorded versions (use the pinned runtime, a container or a version manager). Run install, build, migrate on a fresh database, tests and start. Record each result.
+2. **Rebuild in a fresh clone** (`git clone`, or `git worktree add ../revive <tag>`), never in an old working folder: leftover `node_modules`, virtualenvs or build output can make a broken install pass, and `npm ci` deletes `node_modules` first. Use the recorded versions (the pinned runtime, a container or a version manager); if the capsule records only a range, use the oldest version in the range that still has security support, and say so. Run install, build, migrate on a fresh database, tests and start. Record each result, and mark anything you couldn't run as `not verified` with the reason.
 3. **Restore** the latest dump into a scratch database, if one exists and the user agrees.
 4. **Check the dated risks**: what has passed its date since the freeze (runtime or framework end of life, expired certificates, domains, keys).
 5. **Check dependencies**: `npm outdated` / `pip list --outdated` / equivalent, and security advisories (`npm audit` or equivalent). List majors behind and known vulnerabilities.
 6. **Check external services**: for each one in "Where things live", is the account still active, has its API version been retired, did the SDK change? Ask the user about account access; never ask for credentials.
-7. **Write the revival report** and add a row to the capsule's revival log:
+7. **Write the revival report** to `docs/revivals/YYYY-MM-DD.md` and add a row to the capsule's revival log that links to it:
 
 ```markdown
 ## Revival report: YYYY-MM-DD

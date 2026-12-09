@@ -31,6 +31,12 @@ What to update for each kind of change, in the same PR. Examples use a leave-man
 3. Update or add the tests that cite it.
 4. Record the source and approver of the change. If unknown, ask through `docs-interview`.
 
+A rule that's configurable (a cutoff time in `ORDER_CUTOFF`, a limit in an env var) is still a business rule. The rules file names the setting in "Enforced in", `.env.example` cites the rule ID next to the variable, and changing the value needs the rule's owner, like changing the rule.
+
+## New command, script or setup step
+
+The first `npm test`, a new `npm run` script, a changed port, a new service to start locally: update the README's run section and the Commands section of `AGENTS.md` in the same PR, and the deployment guide if it exists. Run each command before writing it down.
+
 ## Role or permission change
 
 1. Permission matrix updated: every action × every role, Yes/No.
