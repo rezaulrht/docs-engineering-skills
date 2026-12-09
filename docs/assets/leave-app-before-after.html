@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; background: #f6f5f1; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #1d1f21; padding: 36px 40px 34px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+  h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; }
+  h1 code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 23px; background: #e9e6dc; padding: 1px 8px; border-radius: 5px; }
+  header p { font-size: 15px; color: #5b5f63; }
+  .cols { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 22px; align-items: stretch; }
+  .panel { background: #fff; border: 1px solid #dedad0; border-radius: 10px; padding: 20px 22px 18px; display: flex; flex-direction: column; }
+  .label { font-size: 13px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6f73; margin-bottom: 4px; }
+  .after .label { color: #1f7a4d; }
+  .sub { font-size: 14px; color: #5b5f63; margin-bottom: 14px; }
+  .tree { font-family: "Cascadia Mono", Consolas, monospace; font-size: 14.5px; line-height: 1.62; }
+  .row { display: flex; gap: 14px; white-space: pre; }
+  .dim { color: #8a8e92; }
+  .new { color: #155d3a; background: #e3f4ea; border-radius: 3px; padding: 0 5px; margin-left: -5px; }
+  .note { font-family: "Segoe UI", system-ui, sans-serif; font-size: 13.5px; color: #5b5f63; }
+  .empty { margin-top: auto; border: 1.5px dashed #d3cfc4; border-radius: 8px; padding: 14px; text-align: center; color: #8a8e92; font-size: 14.5px; }
+  .tally { margin-top: auto; padding-top: 12px; font-size: 14px; color: #1f7a4d; font-weight: 600; }
+</style></head>
+<body>
+<header>
+  <h1>One <code>docs-engineering</code> run on a real app</h1>
+  <p>examples/leave-app &nbsp;·&nbsp; Express + Prisma</p>
+</header>
+<div class="cols">
+  <section class="panel before">
+    <div class="label">Before</div>
+    <div class="sub">Working code, no docs</div>
+    <div class="tree">
+      <div class="row">leave-app/</div>
+      <div class="row">├─ .gitignore</div>
+      <div class="row">├─ package.json</div>
+      <div class="row">├─ prisma/</div>
+      <div class="row">│  ├─ schema.prisma</div>
+      <div class="row">│  └─ seed.js</div>
+      <div class="row">├─ src/ <span class="dim">9 files</span></div>
+      <div class="row">└─ test/</div>
+      <div class="row">   └─ workingDays.test.js</div>
+    </div>
+    <div class="empty">No README, no architecture,<br>no record of the business rules</div>
+  </section>
+  <section class="panel after">
+    <div class="label">After</div>
+    <div class="sub">Same code, docs written next to it</div>
+    <div class="tree">
+      <div class="row">leave-app/</div>
+      <div class="row">├─ <span class="new">.env.example</span>          <span class="note">every variable, explained</span></div>
+      <div class="row">├─ <span class="new">.github/pull_request_template.md</span></div>
+      <div class="row">├─ <span class="new">AGENTS.md</span>  <span class="new">CLAUDE.md</span>  <span class="note">rules for coding agents</span></div>
+      <div class="row">├─ <span class="new">README.md</span>  <span class="new">CONTRIBUTING.md</span>  <span class="new">CHANGELOG.md</span></div>
+      <div class="row">├─ <span class="new">openapi.yaml</span>          <span class="note">API contract</span></div>
+      <div class="row">├─ <span class="new">docs/</span></div>
+      <div class="row">│  ├─ <span class="new">architecture.md</span>    <span class="new">architecture.bn.md</span>  <span class="note">Bangla</span></div>
+      <div class="row">│  ├─ <span class="new">data.md</span>            <span class="note">ERD + what the schema can't say</span></div>
+      <div class="row">│  ├─ <span class="new">rules/leave.md</span>     <span class="note">BR-LV-01 … BR-LV-11</span></div>
+      <div class="row">│  ├─ <span class="new">adr/0001-reserve-days-on-submit.md</span></div>
+      <div class="row">│  ├─ <span class="new">adr/0002-status-guarded-decisions.md</span></div>
+      <div class="row">│  ├─ <span class="new">glossary.md</span>  <span class="new">deployment.md</span></div>
+      <div class="row">│  └─ <span class="new">open-questions.md</span>  <span class="note">what the code couldn't answer</span></div>
+      <div class="row">├─ prisma/  src/  test/  <span class="dim">unchanged</span></div>
+    </div>
+    <div class="tally">+17 files. The app code is unchanged.</div>
+  </section>
+</div>
+</body></html>

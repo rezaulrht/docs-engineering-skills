@@ -4,8 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Fixed
-- `docs-voice` wasn't discovered by `npx skills add`: an unquoted `: ` in its description broke the YAML frontmatter. `scripts/check-skills.mjs` now fails on unquoted `: ` or ` #` in frontmatter values.
+### Added
+- README: a before/after image of `examples/leave-app` (`docs/assets/leave-app-before-after.png`, rebuilt from the `.html` next to it).
 
 ## [0.1.0] - 2026-12-08
 
@@ -16,3 +16,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `scripts/check-skills.mjs`: checks frontmatter, names, length, links and that shared files are identical.
 - ADR-0001 to ADR-0003 and the first test report in `docs/`.
 - Both editions of *Software Documentation: The Life of a Feature* in `reference/`.
+
+### Fixed
+- `docs-voice` wasn't discovered by `npx skills add`: an unquoted `: ` in its description broke the YAML frontmatter. `scripts/check-skills.mjs` now fails on unquoted `: ` or ` #` in frontmatter values.

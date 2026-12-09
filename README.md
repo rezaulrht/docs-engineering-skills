@@ -8,6 +8,8 @@ last_reviewed: 2026-12-08
 
 Ten agent skills that let an AI coding agent write, maintain and hand over software documentation for any app, in English or natural Bangla. They follow the method in *Software Documentation: The Life of a Feature*: write each document when a real problem calls for it, keep it next to the code, and change it in the same PR as the code.
 
+[![examples/leave-app before and after a docs-engineering run: 17 docs files added next to unchanged code](docs/assets/leave-app-before-after.png)](examples/leave-app-documented/)
+
 ## Install
 
 ```bash
