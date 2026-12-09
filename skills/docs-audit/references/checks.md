@@ -74,7 +74,16 @@ Skip files whose format belongs to a tool and can't carry a header: `.github/pul
 
 Stale: `last_reviewed` more than six months before today.
 
-Translations: a file with `translation_of:` in its header (or a `.bn.md` twin) is stale when its source changed after it did. Compare `git log -1 --format=%cs` of both. Also compare a doc's last change with the last change to the code it describes:
+Translations: a file with `translation_of:` in its header (or a `.bn.md` twin) is stale when its source changed after it did. Compare `git log -1 --format=%cs` of both.
+
+PDFs: if `docs/pdf.config.json` exists and the PDFs are committed, compare each PDF's last commit with the newest commit among the docs in its bundle:
+
+```bash
+git log -1 --format=%cI -- dist/docs/developer-handbook.pdf
+git log -1 --format=%cI -- README.md docs/architecture.md docs/data.md   # the bundle's docs
+```
+
+If PDFs aren't committed, check that the build script still runs and every file listed in the config exists. Also compare a doc's last change with the last change to the code it describes:
 
 ```bash
 git log --oneline --since="$(git log -1 --format=%cs -- docs/features/leave.md)" -- src/leave | wc -l

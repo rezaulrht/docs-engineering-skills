@@ -39,7 +39,7 @@ Recommended: "HR policy, section 3", since the other leave rules in the code com
 
 | Checkpoint | When | Typical questions |
 |---|---|---|
-| Start | Before the plan | Audience, language, where docs live, owners, the stage-specific question |
+| Start | Before the plan | Audience, language, format (Markdown, PDF or both) and the follow-ups for that format, owners, the stage-specific question |
 | Business rules | Before writing the rules file | Source and approver of each inferred rule; terms that may mean different things to business and developers |
 | ADR backfill | Before writing a past decision | Why it was chosen, what else was considered, who decided |
 | Release and run | Before a deployment guide or runbook | Who decides a rollback, where secrets live, whom on-call escalates to |

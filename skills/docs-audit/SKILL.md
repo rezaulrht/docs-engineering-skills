@@ -36,6 +36,7 @@ Run every check that applies to the repository. [references/checks.md](reference
 - `last_reviewed` older than six months (from the metadata header).
 - Missing metadata header, missing `owner`, or an owner who hasn't committed in over a year (possible departure; ask, don't assume). Files whose format belongs to a tool (PR template, `CHANGELOG.md`, `AGENTS.md`, `CLAUDE.md`, `llms.txt`) are exempt; check that `CODEOWNERS` or the README names their owner.
 - Translations (`translation_of:` in the header, or a `.bn.md` twin) older than their source.
+- Committed PDFs older than the Markdown they're built from (the bundles are listed in `docs/pdf.config.json`). A stale PDF is Medium risk if it goes to people outside the team.
 - `status: draft` older than a month, and `to confirm` / `inferred — confirm with owner` items still open.
 - Broken internal links and anchors; broken external links if the user wants network checks.
 - Mermaid blocks that won't render (syntax errors).

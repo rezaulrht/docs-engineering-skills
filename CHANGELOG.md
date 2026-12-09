@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- `docs-engineering` asks whether the user wants Markdown, PDF or both, then asks the follow-up questions for that choice: location and docs site for Markdown; which PDFs, cover, paper size, output location, confidentiality line and Bangla font for PDF.
+- PDF build: `references/pdf-output.md`, a build script (`build-docs-pdf.mjs`) and an example config. PDFs are always built from Markdown (ADR-0004).
+- `docs-audit` flags committed PDFs older than the docs they're built from.
 - README: a before/after image of `examples/leave-app` (`docs/assets/leave-app-before-after.png`, rebuilt from the `.html` next to it).
 
 ## [0.1.0] - 2026-12-08

@@ -1,0 +1,42 @@
+{
+  "project": "leave-app",
+  "organisation": "Example Ltd",
+  "logo": null,
+  "paper": "A4",
+  "confidentiality": null,
+  "output": "dist/docs",
+  "keepHtml": false,
+  "bundles": [
+    {
+      "file": "leave-app-developer-handbook.pdf",
+      "title": "Developer handbook",
+      "lang": "en",
+      "docs": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/data.md",
+        "docs/glossary.md",
+        "docs/rules/leave.md",
+        "docs/adr/0001-reserve-days-on-submit.md",
+        "docs/adr/0002-status-guarded-decisions.md",
+        "openapi.yaml",
+        "docs/deployment.md"
+      ]
+    },
+    {
+      "file": "leave-app-architecture-bn.pdf",
+      "title": "আর্কিটেকচার",
+      "lang": "bn",
+      "labels": {
+        "version": "সংস্করণ",
+        "builtFrom": "যে commit থেকে তৈরি:",
+        "noGit": "git checkout থেকে তৈরি নয়",
+        "contents": "সূচিপত্র",
+        "openItems": "যা এখনো নিশ্চিত হয়নি",
+        "openItemsIntro": "PDF তৈরির সময় পর্যন্ত owner এগুলো নিশ্চিত করেননি।",
+        "draft": "খসড়া"
+      },
+      "docs": ["docs/architecture.bn.md", "docs/data.md"]
+    }
+  ]
+}

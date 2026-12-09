@@ -31,7 +31,7 @@ The agent will:
 
 1. survey the code, config, git history and existing docs;
 2. tell you the app's life stage (new, running or dormant) and size, with the numbers behind it;
-3. ask a handful of questions the code can't answer, one at a time, each with a recommended answer;
+3. ask a handful of questions the code can't answer, one at a time, each with a recommended answer, including whether you want Markdown, PDF or both (choosing PDF brings follow-up questions about which PDFs, the cover, paper size and where the files go);
 4. show a gap report and a plan, and **wait for your approval**;
 5. write the docs through the right lifecycle skill, then finish them for tone, diagrams, agent-readiness and drift.
 
@@ -74,6 +74,10 @@ flowchart TD
   end
 ```
 *`docs-engineering` decides which lifecycle skill to use; every document then goes through the same finishing passes.*
+
+## PDF documentation
+
+Some readers never open the repo: a client at handover, an auditor, management. When you ask for PDFs, `docs-engineering` still writes Markdown first and builds the PDFs from it with headless Chrome, so they can be rebuilt whenever the code changes. Each PDF gets a cover, a contents page, drawn Mermaid diagrams, an API reference table from `openapi.yaml`, an "Open items" appendix for anything not yet confirmed, and a footer with version, build date and source commit. Bangla PDFs use an embedded Bangla font. See [skills/docs-engineering/references/pdf-output.md](skills/docs-engineering/references/pdf-output.md).
 
 Every lifecycle and capability skill also works on its own: "audit the docs", "write it in Bangla", "we're starting a new app", "put this project to sleep".
 

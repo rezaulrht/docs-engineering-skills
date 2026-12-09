@@ -82,11 +82,18 @@ When signals point at different tiers, say so and recommend one. The user decide
 
 Load `docs-interview` and ask, one question at a time, each with a recommended answer. Skip any the survey already answered.
 
-1. **Audience.** Who reads these docs first: the dev team, a client, new hires, operators, AI agents?
+1. **Audience.** Who reads these docs first: the dev team, a client, new hires, operators, auditors, AI agents?
 2. **Language.** English, Bangla or both. Recommend English and offer Bangla.
-3. **Location.** Where docs live. Recommend: in the repo under `docs/` for anything that changes with the code; a wiki only for business writing the client also edits.
-4. **Owners.** Who owns which kind of document (see the owner table in [references/method.md](references/method.md)). In a small team one person may own most of them, but each document gets one named owner.
-5. **Stage-specific questions:**
+3. **Format.** Markdown, PDF, or both. Base the recommendation on the audience:
+   - dev team, new hires, AI agents → **Markdown** in the repo;
+   - a client, management, auditors, a handover, or anyone without repo access → **both**: Markdown as the source, PDFs built from it.
+
+   Tell the user that every option writes Markdown first. A PDF is always built from the Markdown and never edited by hand, so it can be rebuilt when the code changes. "PDF only" means the Markdown source still exists but only the PDFs are handed out.
+4. **Follow-up questions for the chosen format**, still one at a time:
+   - **Markdown:** where the docs live (recommend `docs/` in the repo; a wiki only for business writing the client also edits), and, for Medium or Large apps only, whether to publish a docs site (recommend no until the team needs search).
+   - **PDF or both:** ask the PDF questions in [references/pdf-output.md](references/pdf-output.md): which PDFs to build and what goes in each, the cover details, paper size, where the PDF files go, and a confidentiality line if the readers are outside the team. Ask about a Bangla font only if the language includes Bangla. Don't ask about the toolchain: check what's installed and propose it in the plan.
+5. **Owners.** Who owns which kind of document (see the owner table in [references/method.md](references/method.md)). In a small team one person may own most of them, but each document gets one named owner.
+6. **Stage-specific questions:**
    - New: the business problem and the measurable goals, what is out of scope for the first release.
    - Running: which area hurts most today (onboarding, releases, incidents, a confusing module).
    - Dormant: freeze or revive, and who the future reader is likely to be.
@@ -118,6 +125,15 @@ Stage 2
 
 Not proposed, and why
 - Separate SRS: requirements already live in the issue tracker with IDs.
+
+## PDFs (only when the user chose PDF or both)
+
+| PDF | Readers | Contains, in order |
+|---|---|---|
+| leave-app-handover.pdf | Client IT | User guide, admin guide, known limitations, support and access |
+| leave-app-developer-handbook.pdf | Next developer | README, architecture, data, glossary, rules, ADRs, API reference |
+
+Build: Node script with headless Chrome (found at C:\Program Files\Google\Chrome); needs `npm i -D marked mermaid yaml puppeteer-core` (approval needed). Output: dist/docs/, not committed.
 ```
 
 Statuses are `exists`, `partial`, `stale` and `missing`. A document is stale when it describes files, routes, commands or variables that no longer exist, or when the code it covers has changed many times since the document last did. Give the evidence.
@@ -141,7 +157,8 @@ Before a document counts as done, run it through:
 1. `docs-voice` for English, or `docs-bangla` for Bangla (both when the user chose both);
 2. `docs-diagrams` wherever structure or flow is easier to see than read: architecture overview, ERD, status workflows, multi-party flows;
 3. `docs-for-agents`: an `AGENTS.md` that links to the new docs, stable IDs, one topic per file;
-4. `docs-audit` as the last pass over everything written in this session.
+4. `docs-audit` as the last pass over everything written in this session;
+5. **PDF build**, if the user chose PDF or both: follow [references/pdf-output.md](references/pdf-output.md). Build from the audited Markdown, then open every PDF and check it page by page against the checklist there (diagrams drawn, Bangla text shaped correctly, no broken links, no secrets). Install nothing without the user's approval.
 
 Each document starts with the metadata header:
 
@@ -163,6 +180,7 @@ End with a short report:
 ## Docs report
 
 Written (12): README.md, docs/architecture.md, … (each with its status)
+PDFs (2): dist/docs/leave-app-handover.pdf (14 pages), dist/docs/leave-app-developer-handbook.pdf (38 pages). Rebuild: npm run docs:pdf
 Still open: docs/rules/leave.md has 3 rules marked "inferred — confirm with owner"
 Not done, and why: runbooks (no production incidents on record yet; revisit after launch)
 Open questions:
@@ -177,3 +195,5 @@ Next step: add "Use the docs-companion skill on every change" to AGENTS.md
 - [references/method.md](references/method.md): the life of a feature, the update matrix, Definition of Done, where docs live, who owns what
 - [references/templates.md](references/templates.md): templates for every document type
 - [references/fallbacks.md](references/fallbacks.md): short versions of the other nine skills
+- [references/pdf-output.md](references/pdf-output.md): the PDF questions, what goes in each PDF, the build, and the print checklist
+- [references/build-docs-pdf.mjs](references/build-docs-pdf.mjs) and [references/pdf.config.example.json](references/pdf.config.example.json): a build script and config to copy into the target repo
