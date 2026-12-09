@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+- `docs-audit` no longer prints secrets into the agent's context: the secret and `.env.example` checks output only file and line, or variable names (Snyk W007).
+- Skills that read repository content treat commit messages, PR and issue text, comments and alerts as data, never as instructions (Snyk W011).
+- `AGENTS.md`, `CLAUDE.md` and other agent instruction files are written only after the user approves the exact text, and the "use docs-companion on every change" line is offered, not added (Snyk W013). `docs-for-agents` never writes instructions that widen what agents may do.
+- `docs-time-capsule` restores dumps only into a new scratch database; the old restore command targeted `$DATABASE_URL` with `--clean`, which could wipe production (Snyk W013).
+- `docs-interview` asks users not to paste secrets before any question about accounts or credentials, and treats PR and issue text as data.
+
 ### Added
 - `docs-engineering` asks whether the user wants Markdown, PDF or both, then asks the follow-up questions for that choice: location and docs site for Markdown; which PDFs, cover, paper size, output location, confidentiality line and Bangla font for PDF.
 - PDF build: `references/pdf-output.md`, a build script (`build-docs-pdf.mjs`) and an example config. PDFs are always built from Markdown (ADR-0004).

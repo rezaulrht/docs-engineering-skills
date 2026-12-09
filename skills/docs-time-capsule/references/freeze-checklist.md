@@ -51,12 +51,16 @@ If a command fails now, write that down in the capsule: it's the first thing the
 
 ## Database dump and restore
 
-| Engine | Dump | Restore |
+A dump only reads. A restore overwrites: `--clean` drops every table first. So restores always go into a separate, named scratch database, never into whatever `$DATABASE_URL` happens to point at, because in a deploy shell that's production.
+
+| Engine | Dump (read-only) | Restore into a scratch database |
 |---|---|---|
-| PostgreSQL | `pg_dump -Fc -d "$DATABASE_URL" -f app-YYYY-MM-DD.dump` | `pg_restore -d "$DATABASE_URL" --clean --no-owner app-YYYY-MM-DD.dump` |
-| MySQL / MariaDB | `mysqldump --single-transaction --routines -u USER -p DB > app-YYYY-MM-DD.sql` | `mysql -u USER -p DB < app-YYYY-MM-DD.sql` |
-| SQLite | `sqlite3 app.db ".backup app-YYYY-MM-DD.db"` | copy the file back |
-| MongoDB | `mongodump --uri "$MONGO_URL" --archive=app-YYYY-MM-DD.archive` | `mongorestore --uri "$MONGO_URL" --archive=app-YYYY-MM-DD.archive` |
+| PostgreSQL | `pg_dump -Fc -d "$DATABASE_URL" -f app-YYYY-MM-DD.dump` | `createdb app_restore_check && pg_restore -d app_restore_check --no-owner app-YYYY-MM-DD.dump` |
+| MySQL / MariaDB | `mysqldump --single-transaction --routines -u USER -p DB > app-YYYY-MM-DD.sql` | `mysql -u USER -p -e "CREATE DATABASE app_restore_check" && mysql -u USER -p app_restore_check < app-YYYY-MM-DD.sql` |
+| SQLite | `sqlite3 app.db ".backup app-YYYY-MM-DD.db"` | `cp app-YYYY-MM-DD.db app_restore_check.db` (never over `app.db`) |
+| MongoDB | `mongodump --uri "$MONGO_URL" --archive=app-YYYY-MM-DD.archive` | `mongorestore --uri "mongodb://localhost:27017" --nsFrom 'app.*' --nsTo 'app_restore_check.*' --archive=app-YYYY-MM-DD.archive` |
+
+Before running any restore, show the user the full command and its target, and run it only after they approve. Never write a restore command into the capsule that targets `$DATABASE_URL` or the production database: a future reader will copy it as is.
 
 Record where the dump is stored and whether it contains personal data (it usually does: say who may access it).
 

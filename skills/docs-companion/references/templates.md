@@ -528,7 +528,8 @@ frozen_on: YYYY-MM-DD
 
 Database dump and restore:
 <dump command>
-<restore command>
+<restore command into a new scratch database, never the live one>
+To restore production itself, follow docs/deployment.md#rollback with the owner's approval.
 Latest dump: <where it is stored, date>
 
 ## Last known good deploy

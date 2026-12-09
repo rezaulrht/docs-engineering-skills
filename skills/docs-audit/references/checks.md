@@ -36,7 +36,15 @@ grep -h -o -E 'env\("[A-Z0-9_]+"\)' prisma/schema.prisma 2>/dev/null | sort -u  
 grep -o -E "^[A-Z0-9_]+" .env.example | sort -u
 ```
 
-Variables read by tools rather than by code are easy to miss, and missing them produces a false "listed but never read" finding. Besides code, check `env("X")` in `prisma/schema.prisma`, `${X}` in `docker-compose.yml` and config files, and env schemas (`envalid`, `@t3-oss/env`, `pydantic-settings`). Also check `env:` blocks in CI and deploy config, and Docker Compose `environment:`. Flag values in `.env.example` that look real: long random strings, `sk_live_`, `AKIA`, private keys, real hostnames with passwords.
+Variables read by tools rather than by code are easy to miss, and missing them produces a false "listed but never read" finding. Besides code, check `env("X")` in `prisma/schema.prisma`, `${X}` in `docker-compose.yml` and config files, and env schemas (`envalid`, `@t3-oss/env`, `pydantic-settings`). Also check `env:` blocks in CI and deploy config, and Docker Compose `environment:`.
+
+`.env.example` should hold only fake values, but check that without printing them. This lists the *names* of variables whose values look real (known key prefixes, long random strings, URLs with a password):
+
+```bash
+grep -E '=(sk_live_|AKIA|ghp_|xox[baprs]-|-----BEGIN|[A-Za-z0-9+/_-]{32,}|[a-z]+://[^:/ ]+:[^@ ]+@)' .env.example | cut -d= -f1
+```
+
+Report each name found as High and recommend rotating that credential. A placeholder like `postgresql://user:pass@localhost` also matches the URL pattern; it's fine if the user confirms it's fake.
 
 ## Schema vs ERD
 
@@ -117,8 +125,11 @@ git log -p -S'process.env.' --since="90 days ago" --format='%h %s' -- src   # co
 
 ## Secrets in docs
 
+Find secrets without ever reading them. `cut` keeps only the file and line number, so the matching text, which is the secret, never reaches your context or the report:
+
 ```bash
-git grep -n -E "(sk_live_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-|ghp_[A-Za-z0-9]{36})" -- '*.md' '.env.example' '*.yaml'
+git grep -n -I -E "(sk_live_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-|ghp_[A-Za-z0-9]{36})" \
+  -- '*.md' '.env.example' '*.yaml' '*.yml' '*.json' | cut -d: -f1,2
 ```
 
-Any hit is High. Don't print the secret in the report: give the file and line only, and recommend rotating it.
+Any hit is High. Report the file and line only, never the value, and recommend rotating the credential and removing it from git history. Don't open the file to "check" the hit; the pattern match is enough evidence. Never open `.env` or other files that hold real secrets.

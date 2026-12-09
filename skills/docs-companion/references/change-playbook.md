@@ -35,7 +35,7 @@ A rule that's configurable (a cutoff time in `ORDER_CUTOFF`, a limit in an env v
 
 ## New command, script or setup step
 
-The first `npm test`, a new `npm run` script, a changed port, a new service to start locally: update the README's run section and the Commands section of `AGENTS.md` in the same PR, and the deployment guide if it exists. Run each command before writing it down.
+The first `npm test`, a new `npm run` script, a changed port, a new service to start locally: update the README's run section and the Commands section of `AGENTS.md` in the same PR, and the deployment guide if it exists. Run each command before writing it down. Show the user the `AGENTS.md` change before making it, since every future agent session reads that file.
 
 ## Role or permission change
 
